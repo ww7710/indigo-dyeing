@@ -88,8 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initVatSimulator();
   initGuideModals();
 
-  // 預設加載老街標記
-  switchMarker('street');
+  // 預設加載老街標記（待機模式，不自動鎖定現身）
+  switchMarker('street', false);
 });
 
 // ============================================================================
@@ -238,19 +238,23 @@ function initMarkerSelector() {
   }
 }
 
-function switchMarker(markerId) {
+function switchMarker(markerId, preserveLocked = true) {
   const marker = MARKERS_DB[markerId];
   if (!marker) return;
 
-  // 切換地標時模擬移出與重新鎖定過渡 (Target Lost -> Target Found)
-  triggerTargetLost();
-  setTimeout(() => {
-    if (AR_STATE.simulatedMode) {
-      triggerTargetFound(marker.name);
-    }
-  }, 650);
-
+  const wasLocked = isTargetLocked;
   AR_STATE.activeMarker = markerId;
+
+  if (wasLocked && preserveLocked) {
+    // 切換地標時若已處於鎖定狀態，演示移出與重新鎖定過渡 (Target Lost -> Target Found)
+    triggerTargetLost();
+    setTimeout(() => {
+      triggerTargetFound(marker.name);
+    }, 650);
+  } else {
+    // 待機模式下切換地標，維持待機狀態
+    triggerTargetLost();
+  }
 
   // 更新按鈕樣式
   document.querySelectorAll('.marker-tab-btn').forEach(btn => {
@@ -357,25 +361,50 @@ function triggerTargetFound(targetName) {
   isTargetLocked = true;
   AR_STATE.isTracking = true;
 
+  const marker = MARKERS_DB[AR_STATE.activeMarker];
+  const name = targetName || (marker ? marker.name : '三峽藍染標記');
+
+  // 1. HUD 瞄準框轉為綠色鎖定光暈，隱藏待機提示文字
   const reticle = document.getElementById('ar-tracking-reticle');
+  const standbyText = document.getElementById('reticle-standby-text');
   const lockStatus = document.getElementById('ar-lock-status');
+  const cardHint = document.getElementById('sim-card-hint');
+  const cardHintText = document.getElementById('sim-card-hint-text');
+  const dialogIndicator = document.getElementById('ar-dialog-indicator');
+  const dialogTitle = document.getElementById('ar-dialog-title');
+
   if (reticle) {
-    reticle.classList.remove('border-amber-400/50', 'animate-pulse');
+    reticle.classList.remove('border-amber-400/60', 'animate-pulse');
     reticle.classList.add('border-emerald-400', 'shadow-[0_0_25px_rgba(52,211,153,0.5)]');
   }
+  if (standbyText) standbyText.classList.add('hidden');
+  
   if (lockStatus) {
-    const nameStr = targetName ? `【${targetName}】` : '';
-    lockStatus.innerHTML = `<span class="text-emerald-400 font-bold">● 標記已鎖定 ${nameStr}</span>`;
+    lockStatus.innerHTML = `<span class="text-emerald-400 font-bold">● 標記已鎖定 【${name}】</span>`;
+  }
+  if (cardHint) {
+    cardHint.classList.remove('border-amber-400/60', 'text-amber-300');
+    cardHint.classList.add('border-emerald-400', 'bg-emerald-950/80', 'text-emerald-300');
+  }
+  if (cardHintText) {
+    cardHintText.textContent = `✓ 已鎖定【${name}】`;
+  }
+  if (dialogIndicator) {
+    dialogIndicator.classList.remove('bg-amber-400');
+    dialogIndicator.classList.add('bg-emerald-500', 'animate-ping');
+  }
+  if (dialogTitle) {
+    dialogTitle.textContent = '✨ 虛擬主理人 柯山菁 空間導覽中';
   }
 
-  // 3D 角色平滑彈出放大現身 (Scale 0 -> 1.0)
+  // 2. 3D 角色平滑彈出放大現身 (Scale 0 -> 1.0)
   if (avatarGroup) {
     avatarGroup.visible = true;
     avatarCurrentScale = 0.05;
     avatarTargetScale = 1.0;
   }
 
-  // 立即重設並啟動動作一（揮手打招呼，持續 3.5 秒）
+  // 3. 立即重設並啟動動作一（在身體前方揮手打招呼，持續 3.5 秒）
   if (typeof switchPose === 'function') {
     switchPose('wave');
   } else {
@@ -392,13 +421,39 @@ function triggerTargetLost() {
   AR_STATE.isTracking = false;
 
   const reticle = document.getElementById('ar-tracking-reticle');
+  const standbyText = document.getElementById('reticle-standby-text');
   const lockStatus = document.getElementById('ar-lock-status');
+  const cardHint = document.getElementById('sim-card-hint');
+  const cardHintText = document.getElementById('sim-card-hint-text');
+  const dialogIndicator = document.getElementById('ar-dialog-indicator');
+  const dialogTitle = document.getElementById('ar-dialog-title');
+  const dialogEl = document.getElementById('ar-dialog-text');
+
   if (reticle) {
-    reticle.classList.add('border-amber-400/50', 'animate-pulse');
+    reticle.classList.add('border-amber-400/60', 'animate-pulse');
     reticle.classList.remove('border-emerald-400', 'shadow-[0_0_25px_rgba(52,211,153,0.5)]');
   }
+  if (standbyText) standbyText.classList.remove('hidden');
+
   if (lockStatus) {
-    lockStatus.innerHTML = '<span class="text-amber-300">🔍 搜尋標記中 (Searching for Card)...</span>';
+    lockStatus.innerHTML = '<span class="text-amber-400">⏳ 等待標記掃描...</span>';
+  }
+  if (cardHint) {
+    cardHint.classList.remove('border-emerald-400', 'bg-emerald-950/80', 'text-emerald-300');
+    cardHint.classList.add('border-amber-400/60', 'text-amber-300');
+  }
+  if (cardHintText) {
+    cardHintText.textContent = '點擊卡片模擬掃描';
+  }
+  if (dialogIndicator) {
+    dialogIndicator.classList.remove('bg-emerald-500', 'animate-ping');
+    dialogIndicator.classList.add('bg-amber-400', 'animate-pulse');
+  }
+  if (dialogTitle) {
+    dialogTitle.textContent = '✨ 虛擬主理人 柯山菁 AR 空間待機中';
+  }
+  if (dialogEl) {
+    dialogEl.textContent = '歡迎來到三峽藍染 AR 實境空間！請點擊畫面中央的「實體 AR 標記卡」或上方「模擬掃描標記卡」按鈕（亦可開啟實景相機對準圖卡），小染就會現身為您進行導覽喔！✨';
   }
 
   // 平滑縮小隱藏模型
@@ -409,44 +464,61 @@ window.triggerTargetFound = triggerTargetFound;
 window.triggerTargetLost = triggerTargetLost;
 
 function initComputerVisionTracking() {
-  // 初始狀態為未鎖定，模型完全隱藏
+  // 網頁初始載入狀態：完全處於待機模式，角色維持隱藏
   triggerTargetLost();
 
-  // 模擬模式下，啟動 800ms 後模擬自動辨識鎖定成功
-  setTimeout(() => {
-    if (AR_STATE.simulatedMode) {
+  // 1. 綁定「模擬掃描標記卡」按鈕（使用者主動手動觸發）
+  const simScanBtn = document.getElementById('btn-simulate-scan');
+  if (simScanBtn) {
+    simScanBtn.addEventListener('click', () => {
       const marker = MARKERS_DB[AR_STATE.activeMarker];
       triggerTargetFound(marker ? marker.name : '三峽老街地標');
-    }
-  }, 800);
+      highlightDialogueBox();
+    });
+  }
 
-  // 定期檢查狀態
+  // 2. 綁定點擊畫面中央虛擬標記卡手動觸發掃描
+  const simCard = document.getElementById('sim-marker-card');
+  if (simCard) {
+    simCard.addEventListener('click', () => {
+      const marker = MARKERS_DB[AR_STATE.activeMarker];
+      triggerTargetFound(marker ? marker.name : '三峽老街地標');
+      highlightDialogueBox();
+    });
+  }
+
+  // 3. 綁定「重置掃描狀態」按鈕（方便展示時隨時收回角色、重新示範）
+  const resetScanBtn = document.getElementById('btn-reset-scan');
+  if (resetScanBtn) {
+    resetScanBtn.addEventListener('click', () => {
+      triggerTargetLost();
+      if (window.playIndigoChime) window.playIndigoChime(440);
+    });
+  }
+
+  // 4. 真實相機運作時的特徵鎖定監聽（僅在真實相機開啟時運作，絕不在模擬模式下自動鎖定）
   setInterval(() => {
-    if (AR_STATE.simulatedMode) {
-      if (!isTargetLocked) {
-        const marker = MARKERS_DB[AR_STATE.activeMarker];
-        triggerTargetFound(marker ? marker.name : '三峽老街地標');
-      }
-    } else if (AR_STATE.isCameraActive) {
-      // 真實相機運作時，依相機畫面特徵鎖定
+    if (AR_STATE.isCameraActive) {
       if (!isTargetLocked) {
         triggerTargetFound('實景掃描鎖定');
       }
-    } else {
-      if (isTargetLocked) {
-        triggerTargetLost();
-      }
     }
-  }, 600);
+  }, 1000);
 
-  // 支援點擊對話框互動切換小染動作（選用加分互動）
+  // 5. 支援點擊對話框互動切換小染動作（選用加分互動）
   const dialogBox = document.getElementById('ar-dialog-box');
   if (dialogBox) {
     dialogBox.style.cursor = 'pointer';
     dialogBox.setAttribute('title', '點擊小染對話框可切換導覽動態（揮手打招呼 / 叉腰比1講解）');
     dialogBox.addEventListener('click', () => {
-      toggleXiaoRanPose();
-      highlightDialogueBox();
+      if (isTargetLocked) {
+        toggleXiaoRanPose();
+        highlightDialogueBox();
+      } else {
+        const marker = MARKERS_DB[AR_STATE.activeMarker];
+        triggerTargetFound(marker ? marker.name : '三峽老街地標');
+        highlightDialogueBox();
+      }
     });
   }
 }
@@ -684,14 +756,11 @@ function cacheVRMBones(rootModel) {
 
   console.log('✅ 已成功解析並鎖定 VRM 骨骼：', Object.keys(vrmBones));
 
-  // 載入當下立即解除僵硬 T-Pose，設定初始自然放鬆姿勢
-  if (vrmBones.leftUpperArm) vrmBones.leftUpperArm.rotation.z = 1.2;
-  if (vrmBones.leftLowerArm) vrmBones.leftLowerArm.rotation.z = 0.2;
-  if (vrmBones.rightUpperArm) {
-    vrmBones.rightUpperArm.rotation.z = -2.1;
-    vrmBones.rightUpperArm.rotation.x = -0.25;
-  }
-  if (vrmBones.rightLowerArm) vrmBones.rightLowerArm.rotation.z = -0.35;
+  // 載入當下立即解除僵硬 T-Pose，設定初始自然放鬆姿勢（確保手臂在身體前方）
+  if (vrmBones.leftUpperArm) vrmBones.leftUpperArm.rotation.set(0.1, -0.15, 1.25);
+  if (vrmBones.leftLowerArm) vrmBones.leftLowerArm.rotation.set(0.1, -0.1, 0.2);
+  if (vrmBones.rightUpperArm) vrmBones.rightUpperArm.rotation.set(-0.35, 0.25, 2.1);
+  if (vrmBones.rightLowerArm) vrmBones.rightLowerArm.rotation.set(-0.3, 0.25, 0.35);
 }
 
 // 動作切換器（支援自動定時循環與使用者點擊互動）
@@ -1083,29 +1152,29 @@ function animateThreeJS() {
     };
 
     if (currentPose === 'wave') {
-      // 動作一：舉起右手揮動打招呼
-      // 右手抬高至頭部斜上方，手肘微彎，手掌朝向鏡頭
-      target.rightUpperArm = { x: -0.25, y: 0.2, z: -2.1 };
-      target.rightLowerArm = { x: 0.0, y: -0.2, z: -0.35 };
-      target.rightHand = { x: 0.0, y: 0.4, z: 0.0 };
+      // 動作一：舉起右手在身體前方揮動打招呼（完全在身前，絕不折向背後）
+      // 右手向前且向上抬高至臉頰旁高度
+      target.rightUpperArm = { x: -0.35, y: 0.25, z: 2.1 };
+      target.rightLowerArm = { x: -0.3, y: 0.25, z: 0.35 };
+      target.rightHand = { x: 0.0, y: 0.2, z: 0.0 };
 
-      // 左手自然放鬆貼近身側，徹底解除 T-Pose 平舉
-      target.leftUpperArm = { x: 0.1, y: 0.0, z: 1.2 };
-      target.leftLowerArm = { x: 0.1, y: 0.0, z: 0.2 };
+      // 左手自然垂放於身側大腿旁
+      target.leftUpperArm = { x: 0.1, y: -0.15, z: 1.25 };
+      target.leftLowerArm = { x: 0.1, y: -0.1, z: 0.2 };
       target.leftHand = { x: 0.0, y: 0.0, z: 0.1 };
 
       target.fingerCurled = 0; // 手指自然舒展
     } else {
-      // 動作二：左手插腰 ＋ 右手在腰側舉起比「1」講解
-      // 左手（畫面最右側）：向外側微張，手肘向內大幅彎曲，手腕插在腰際
-      target.leftUpperArm = { x: 0.15, y: -0.2, z: 0.85 };
-      target.leftLowerArm = { x: 0.2, y: 0.6, z: 1.45 };
-      target.leftHand = { x: -0.3, y: 0.0, z: 0.3 };
+      // 動作二：左手插腰 ＋ 右手在胸腰側前方舉起比「1」講解
+      // 左手（觀眾視角右側）：向外側微張，手肘向內彎曲，手腕插在腰際
+      target.leftUpperArm = { x: 0.15, y: -0.3, z: 0.85 };
+      target.leftLowerArm = { x: 0.2, y: 0.65, z: 1.45 };
+      target.leftHand = { x: -0.25, y: 0.0, z: 0.35 };
 
-      // 右手（畫面中央方向）：手肘在腰側高度，前臂向上垂直立起比「1」
-      target.rightUpperArm = { x: 0.35, y: 0.35, z: -0.85 };
-      target.rightLowerArm = { x: -0.2, y: -0.5, z: -1.55 };
-      target.rightHand = { x: 0.0, y: 0.35, z: -0.1 };
+      // 右手（觀眾視角左側、朝向畫面中央引導）：手肘在腰側高度，前臂垂直立起比「1」
+      target.rightUpperArm = { x: -0.25, y: 0.45, z: 0.85 };
+      target.rightLowerArm = { x: -0.2, y: 0.65, z: -1.55 };
+      target.rightHand = { x: 0.1, y: 0.35, z: 0.0 };
 
       target.fingerCurled = 1; // 右手除食指外收攏比「1」
     }
@@ -1119,10 +1188,10 @@ function animateThreeJS() {
     });
     currentBoneRot.fingerCurled = THREE.MathUtils.lerp(currentBoneRot.fingerCurled, target.fingerCurled, lerpRate);
 
-    // 應用揮手動態節奏（動作一時右手左右輕快擺動）
+    // 應用揮手動態節奏（動作一時右手手肘/手腕在身體前方輕快左右擺動）
     let waveOffset = 0;
     if (currentPose === 'wave') {
-      waveOffset = Math.sin(time * 6.5) * 0.28;
+      waveOffset = Math.sin(time * 6.5) * 0.25;
     }
 
     // 套用關節旋轉至骨骼節點

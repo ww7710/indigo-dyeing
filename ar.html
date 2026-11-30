@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-TW" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
@@ -195,6 +195,22 @@
             <!-- 右側：相機與圖卡快捷鈕 -->
             <div class="flex flex-wrap items-center gap-2">
               <button
+                id="btn-simulate-scan"
+                class="px-3.5 py-1.5 rounded-xl bg-[#C77E63] hover:bg-[#b36d53] text-white text-xs font-bold transition shadow flex items-center gap-1.5 active:scale-95"
+                title="手動模擬掃描當前標記卡並召喚導覽員小染"
+              >
+                <i class="bi bi-upc-scan"></i>
+                <span>模擬掃描標記卡</span>
+              </button>
+              <button
+                id="btn-reset-scan"
+                class="px-3 py-1.5 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-xs font-bold transition shadow flex items-center gap-1 active:scale-95"
+                title="收回小染並重新進入待機掃描模式"
+              >
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>重置掃描狀態</span>
+              </button>
+              <button
                 id="btn-toggle-cam"
                 class="px-3.5 py-1.5 rounded-xl bg-brand-deep hover:bg-blue-600 text-white text-xs font-bold transition shadow flex items-center gap-1.5 active:scale-95"
                 title="開啟裝置攝影機進行實物圖卡掃描"
@@ -238,8 +254,12 @@
               style="background-image: url('images/Street Scenes in Sanxia.jpg');"
             >
               <!-- 模擬相機環境中放置的目標標記圖卡 (Target Marker in Simulated Room) -->
-              <div class="absolute inset-0 flex items-center justify-center p-6 pointer-events-none">
-                <div class="relative w-44 sm:w-56 md:w-64 aspect-[3/4] bg-white p-2.5 rounded-xl shadow-[0_0_35px_rgba(37, 74, 100, 0.35)] border-2 border-brand-lavender rotate-[-3deg] transition-all duration-500">
+              <div class="absolute inset-0 flex items-center justify-center p-6">
+                <div
+                  id="sim-marker-card"
+                  class="relative w-44 sm:w-56 md:w-64 aspect-[3/4] bg-white p-2.5 rounded-xl shadow-[0_0_35px_rgba(37,74,100,0.35)] border-2 border-brand-lavender rotate-[-3deg] transition-all duration-300 pointer-events-auto cursor-pointer hover:scale-105 hover:border-amber-400 group"
+                  title="點擊模擬掃描此標記卡並召喚小染"
+                >
                   <img
                     id="sim-target-img"
                     src="images/ar/marker_street.jpg"
@@ -249,6 +269,14 @@
                   <div class="absolute -top-3 -right-3 px-2 py-0.5 rounded-full bg-brand-deep text-white text-[10px] font-bold shadow">
                     實體 AR 標記卡
                   </div>
+                  <!-- 卡片下方動態提示標籤 -->
+                  <div
+                    id="sim-card-hint"
+                    class="absolute -bottom-4 inset-x-2 py-1 px-2 rounded-lg bg-slate-900/90 border border-amber-400/60 text-amber-300 text-[11px] font-bold text-center shadow-lg flex items-center justify-center gap-1.5 transition-all group-hover:bg-[#C77E63] group-hover:text-white"
+                  >
+                    <i class="bi bi-hand-index-thumb animate-bounce"></i>
+                    <span id="sim-card-hint-text">點擊卡片模擬掃描</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -257,7 +285,7 @@
             <div id="ar-three-container" class="absolute inset-0 w-full h-full pointer-events-none z-10"></div>
 
             <!-- 視訊圖層 4：電腦視覺 HUD 鎖定器與光學瞄準線 (CV Tracking Reticle) -->
-            <div id="ar-tracking-reticle" class="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-2xl border-2 border-dashed border-emerald-400 pointer-events-none z-20 transition-all duration-300 flex items-center justify-center">
+            <div id="ar-tracking-reticle" class="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-2xl border-2 border-dashed border-amber-400/60 animate-pulse pointer-events-none z-20 transition-all duration-300 flex flex-col items-center justify-center gap-3">
               <!-- 瞄準框四角托架 -->
               <div class="hud-bracket -top-1 -left-1 border-t-4 border-l-4"></div>
               <div class="hud-bracket -top-1 -right-1 border-t-4 border-r-4"></div>
@@ -269,24 +297,30 @@
 
               <!-- 中心十字準星 -->
               <div class="w-4 h-4 border border-brand-sky rounded-full opacity-60"></div>
+
+              <!-- 待機引導提示 (Standby Guide Tag) -->
+              <div id="reticle-standby-text" class="text-amber-300 text-[11px] sm:text-xs font-bold text-center bg-slate-950/80 px-3 py-1.5 rounded-lg border border-amber-400/40 backdrop-blur-sm pointer-events-none transition-all shadow-lg flex items-center gap-1.5">
+                <i class="bi bi-upc-scan animate-pulse"></i>
+                <span>待機中：請點擊標記卡或開啟相機</span>
+              </div>
             </div>
 
             <!-- 視訊圖層 5：柯山菁 3D 即時語音導覽對白框 (Floating AR Xiao Ran Dialog) -->
             <div id="ar-dialog-box" class="absolute top-4 left-4 right-4 sm:top-6 sm:left-6 sm:right-auto sm:max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-4 border-2 border-brand-lavender shadow-xl z-30 transition-all duration-300">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-                  <span class="text-xs font-bold text-brand-deep">✨ 虛擬主理人 柯山菁 空間導覽中</span>
+                  <span id="ar-dialog-indicator" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                  <span id="ar-dialog-title" class="text-xs font-bold text-brand-deep">✨ 虛擬主理人 柯山菁 AR 空間待機中</span>
                 </div>
                 <div id="ar-lock-status" class="text-[11px] font-bold">
-                  <span class="text-emerald-600">● 標記已鎖定</span>
+                  <span class="text-amber-500">⏳ 等待標記掃描...</span>
                 </div>
               </div>
               <p
                 id="ar-dialog-text"
                 class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium"
               >
-                歡迎來到三峽民權老街！看看兩旁的紅磚圓拱廊，當年每一棟巴洛克與閩南揉合的山牆下，都是名震北台灣的染布世家喔！✨
+                歡迎來到三峽藍染 AR 實境空間！請點擊畫面中的「實體 AR 標記卡」或上方「模擬掃描標記卡」按鈕（亦可開啟實景相機對準圖卡），小染就會現身為您進行導覽喔！✨
               </p>
             </div>
 
