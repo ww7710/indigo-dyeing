@@ -242,6 +242,14 @@ function switchMarker(markerId) {
   const marker = MARKERS_DB[markerId];
   if (!marker) return;
 
+  // 切換地標時模擬移出與重新鎖定過渡 (Target Lost -> Target Found)
+  triggerTargetLost();
+  setTimeout(() => {
+    if (AR_STATE.simulatedMode) {
+      triggerTargetFound(marker.name);
+    }
+  }, 650);
+
   AR_STATE.activeMarker = markerId;
 
   // 更新按鈕樣式
@@ -342,40 +350,90 @@ function triggerSpecialAction() {
 // ============================================================================
 // 5. 電腦視覺特徵追蹤與 HUD 鎖定器 (Computer Vision Tracker)
 // ============================================================================
-function initComputerVisionTracking() {
+// ============================================================================
+// 5. 標記目標偵測觸發機制（Target Found / Lost 與彈出放大動畫）
+// ============================================================================
+function triggerTargetFound(targetName) {
+  isTargetLocked = true;
+  AR_STATE.isTracking = true;
+
   const reticle = document.getElementById('ar-tracking-reticle');
   const lockStatus = document.getElementById('ar-lock-status');
+  if (reticle) {
+    reticle.classList.remove('border-amber-400/50', 'animate-pulse');
+    reticle.classList.add('border-emerald-400', 'shadow-[0_0_25px_rgba(52,211,153,0.5)]');
+  }
+  if (lockStatus) {
+    const nameStr = targetName ? `【${targetName}】` : '';
+    lockStatus.innerHTML = `<span class="text-emerald-400 font-bold">● 標記已鎖定 ${nameStr}</span>`;
+  }
 
+  // 3D 角色平滑彈出放大現身 (Scale 0 -> 1.0)
+  if (avatarGroup) {
+    avatarGroup.visible = true;
+    avatarCurrentScale = 0.05;
+    avatarTargetScale = 1.0;
+  }
+
+  // 立即重設並啟動動作一（揮手打招呼，持續 3.5 秒）
+  currentPose = 'wave';
+  poseTimer = 0;
+
+  // 輕快音效
+  if (window.playIndigoChime) window.playIndigoChime(987.77);
+}
+
+function triggerTargetLost() {
+  isTargetLocked = false;
+  AR_STATE.isTracking = false;
+
+  const reticle = document.getElementById('ar-tracking-reticle');
+  const lockStatus = document.getElementById('ar-lock-status');
+  if (reticle) {
+    reticle.classList.add('border-amber-400/50', 'animate-pulse');
+    reticle.classList.remove('border-emerald-400', 'shadow-[0_0_25px_rgba(52,211,153,0.5)]');
+  }
+  if (lockStatus) {
+    lockStatus.innerHTML = '<span class="text-amber-300">🔍 搜尋標記中 (Searching for Card)...</span>';
+  }
+
+  // 平滑縮小隱藏模型
+  avatarTargetScale = 0;
+}
+
+window.triggerTargetFound = triggerTargetFound;
+window.triggerTargetLost = triggerTargetLost;
+
+function initComputerVisionTracking() {
+  // 初始狀態為未鎖定，模型完全隱藏
+  triggerTargetLost();
+
+  // 模擬模式下，啟動 800ms 後模擬自動辨識鎖定成功
+  setTimeout(() => {
+    if (AR_STATE.simulatedMode) {
+      const marker = MARKERS_DB[AR_STATE.activeMarker];
+      triggerTargetFound(marker ? marker.name : '三峽老街地標');
+    }
+  }, 800);
+
+  // 定期檢查狀態
   setInterval(() => {
     if (AR_STATE.simulatedMode) {
-      AR_STATE.isTracking = true;
-      if (reticle) {
-        reticle.classList.remove('border-amber-400/50', 'animate-pulse');
-        reticle.classList.add('border-emerald-400', 'shadow-[0_0_25px_rgba(52,211,153,0.5)]');
-      }
-      if (lockStatus) {
-        lockStatus.innerHTML = '<span class="text-emerald-400 font-bold">● 標記已鎖定 (Tracking Locked)</span>';
+      if (!isTargetLocked) {
+        const marker = MARKERS_DB[AR_STATE.activeMarker];
+        triggerTargetFound(marker ? marker.name : '三峽老街地標');
       }
     } else if (AR_STATE.isCameraActive) {
-      AR_STATE.isTracking = true;
-      if (reticle) {
-        reticle.classList.remove('border-amber-400/50', 'animate-pulse');
-        reticle.classList.add('border-emerald-400', 'shadow-[0_0_25px_rgba(52,211,153,0.5)]');
-      }
-      if (lockStatus) {
-        lockStatus.innerHTML = '<span class="text-emerald-400 font-bold">● 實景掃描鎖定中 (Live Tracking)</span>';
+      // 真實相機運作時，依相機畫面特徵鎖定
+      if (!isTargetLocked) {
+        triggerTargetFound('實景掃描鎖定');
       }
     } else {
-      AR_STATE.isTracking = false;
-      if (reticle) {
-        reticle.classList.add('border-amber-400/50', 'animate-pulse');
-        reticle.classList.remove('border-emerald-400', 'shadow-[0_0_25px_rgba(52,211,153,0.5)]');
-      }
-      if (lockStatus) {
-        lockStatus.innerHTML = '<span class="text-amber-300">🔍 搜尋標記中 (Searching for Card)...</span>';
+      if (isTargetLocked) {
+        triggerTargetLost();
       }
     }
-  }, 250);
+  }, 600);
 }
 
 function resetTrackingReticle(targetName) {
@@ -422,7 +480,7 @@ function initThreeJSEngine() {
   dirLight.position.set(2, 4, 3);
   scene.add(dirLight);
 
-  const blueBackLight = new THREE.PointLight(0x5170ff, 2.5, 10);
+  const blueBackLight = new THREE.PointLight(0x055c9d, 2.5, 10);
   blueBackLight.position.set(-2, 2, -1);
   scene.add(blueBackLight);
 
@@ -551,9 +609,82 @@ function loadVRMFromFile(file) {
 }
 
 // 將載入好的 3D 模型注入 Three.js 場景並自動調整比例
+// 3D 人形骨架節點快取與當前旋轉狀態
+const vrmBones = {};
+const currentBoneRot = {
+  rightUpperArm: { x: 0, y: 0, z: 0 },
+  rightLowerArm: { x: 0, y: 0, z: 0 },
+  rightHand: { x: 0, y: 0, z: 0 },
+  leftUpperArm: { x: 0, y: 0, z: 0 },
+  leftLowerArm: { x: 0, y: 0, z: 0 },
+  leftHand: { x: 0, y: 0, z: 0 },
+  head: { x: 0, y: 0, z: 0 },
+  spine: { x: 0, y: 0, z: 0 },
+  fingerCurled: 0 // 0 = 放鬆張開, 1 = 比「1」手指收攏
+};
+
+let currentPose = 'wave'; // 'wave' (揮手打招呼) 或 'explain' (插腰比1講解)
+let poseTimer = 0;
+let lastFrameTime = performance.now();
+let isTargetLocked = false;
+let avatarTargetScale = 0;
+let avatarCurrentScale = 0;
+let loadedVRMModel = null;
+
+// 快取人型骨架節點
+function cacheVRMBones(rootModel) {
+  for (let k in vrmBones) delete vrmBones[k];
+
+  rootModel.traverse((node) => {
+    if (node.isBone) {
+      const name = node.name;
+      // 右手手臂骨骼
+      if (/r.*upper.*arm|bip.*r.*upperarm/i.test(name)) vrmBones.rightUpperArm = node;
+      else if (/r.*lower.*arm|bip.*r.*lowerarm/i.test(name)) vrmBones.rightLowerArm = node;
+      else if (/r.*hand|bip.*r.*hand/i.test(name)) vrmBones.rightHand = node;
+      // 左手手臂骨骼
+      else if (/l.*upper.*arm|bip.*l.*upperarm/i.test(name)) vrmBones.leftUpperArm = node;
+      else if (/l.*lower.*arm|bip.*l.*lowerarm/i.test(name)) vrmBones.leftLowerArm = node;
+      else if (/l.*hand|bip.*l.*hand/i.test(name)) vrmBones.leftHand = node;
+      // 身體軀幹
+      else if (/head/i.test(name)) vrmBones.head = node;
+      else if (/neck/i.test(name)) vrmBones.neck = node;
+      else if (/chest/i.test(name)) vrmBones.chest = node;
+      else if (/spine/i.test(name)) vrmBones.spine = node;
+      else if (/hips/i.test(name)) vrmBones.hips = node;
+
+      // 右手手指骨骼（比「1」手勢所需）
+      if (/bip.*r.*index1|r.*index.*1/i.test(name)) vrmBones.rightIndex1 = node;
+      if (/bip.*r.*index2|r.*index.*2/i.test(name)) vrmBones.rightIndex2 = node;
+      if (/bip.*r.*middle1|r.*middle.*1/i.test(name)) vrmBones.rightMiddle1 = node;
+      if (/bip.*r.*middle2|r.*middle.*2/i.test(name)) vrmBones.rightMiddle2 = node;
+      if (/bip.*r.*ring1|r.*ring.*1/i.test(name)) vrmBones.rightRing1 = node;
+      if (/bip.*r.*ring2|r.*ring.*2/i.test(name)) vrmBones.rightRing2 = node;
+      if (/bip.*r.*little1|r.*little.*1/i.test(name)) vrmBones.rightLittle1 = node;
+      if (/bip.*r.*little2|r.*little.*2/i.test(name)) vrmBones.rightLittle2 = node;
+      if (/bip.*r.*thumb1|r.*thumb.*1/i.test(name)) vrmBones.rightThumb1 = node;
+      if (/bip.*r.*thumb2|r.*thumb.*2/i.test(name)) vrmBones.rightThumb2 = node;
+    }
+  });
+
+  console.log('✅ 已成功解析並鎖定 VRM 骨骼：', Object.keys(vrmBones));
+
+  // 載入當下立即解除僵硬 T-Pose，設定初始自然放鬆姿勢
+  if (vrmBones.leftUpperArm) vrmBones.leftUpperArm.rotation.z = 1.2;
+  if (vrmBones.leftLowerArm) vrmBones.leftLowerArm.rotation.z = 0.2;
+  if (vrmBones.rightUpperArm) {
+    vrmBones.rightUpperArm.rotation.z = -2.1;
+    vrmBones.rightUpperArm.rotation.x = -0.25;
+  }
+  if (vrmBones.rightLowerArm) vrmBones.rightLowerArm.rotation.z = -0.35;
+}
+
+// 將載入好的 3D 模型注入 Three.js 場景並自動調整比例、朝向與站位
 function applyLoaded3DModel(gltf, filename) {
   const model = gltf.scene || gltf.scenes[0];
   if (!model || !avatarGroup) return;
+
+  loadedVRMModel = model;
 
   // 清除 avatarGroup 舊有的立牌物件
   while (avatarGroup.children.length > 0) {
@@ -563,21 +694,23 @@ function applyLoaded3DModel(gltf, filename) {
   // 1. 計算模型包圍盒與自適應縮放
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
 
-  // 將模型高度自適應縮放為約 1.8 單位
-  const targetHeight = 1.8;
+  // 將模型高度自適應縮放為約 1.75 單位
+  const targetHeight = 1.75;
   const scale = size.y > 0 ? targetHeight / size.y : 1.2;
   model.scale.set(scale, scale, scale);
 
-  // 將腳底放置於 y = -0.55 的符文光圈底座上
+  // 2. 角色定位在畫面偏右下方（導覽員站位，導向中央標記卡）
   const bottomOffset = box.min.y * scale;
-  model.position.set(0.6, -0.55 - bottomOffset, 0);
+  model.position.set(0.72, -0.65 - bottomOffset, 0);
 
-  // 確保角色面朝前方視角
-  model.rotation.y = 0;
+  // 3. 朝向修正：徹底解決背對鏡頭問題，翻轉 180 度正面迎向鏡頭，並微傾角引導畫面中央
+  model.rotation.y = Math.PI - 0.22;
 
-  // 2. 修復 VRM 材質雙面性與透明度裁切 (防止頭髮或衣服背面隱形)
+  // 4. 解析並快取人形骨架，消除 T-Pose
+  cacheVRMBones(model);
+
+  // 5. 修復 VRM 材質雙面性與透明度裁切 (防止頭髮或衣服背面隱形)
   model.traverse((child) => {
     if (child.isMesh) {
       child.castShadow = true;
@@ -592,18 +725,30 @@ function applyLoaded3DModel(gltf, filename) {
     }
   });
 
-  // 3. 重建符文光圈底座以烘托 3D 模型
+  // 6. 重建符文光圈底座以烘托 3D 模型
   buildRunePedestal();
 
   avatarGroup.add(model);
   AR_STATE.modelLoaded = true;
 
+  // 預設尚未鎖定標記時隱藏模型 (Scale 0)
+  if (!isTargetLocked) {
+    avatarGroup.visible = false;
+    avatarGroup.scale.set(0, 0, 0);
+    avatarCurrentScale = 0;
+    avatarTargetScale = 0;
+  } else {
+    avatarGroup.visible = true;
+    avatarCurrentScale = 0.05;
+    avatarTargetScale = 1.0;
+  }
+
   // 觸發小染歡迎動作與音效
   const dialogEl = document.getElementById('ar-dialog-text');
   if (dialogEl) {
-    dialogEl.textContent = '【3D 模型就位】嗨！我是小染！我的 3D 虛擬形象已經成功穿透次元壁降臨囉！✨ 快試試切換不同地標探索三峽老街吧！';
+    dialogEl.textContent = '【3D 導覽員小染現身】嗨！我是小染！我的 3D 虛擬形象已就位！✨ 將鏡頭對準實體圖卡，我會為您詳細導覽三峽工藝喔！';
   }
-  if (window.playIndigoChime) window.playIndigoChime(987.77); // B5
+  if (window.playIndigoChime) window.playIndigoChime(987.77);
 }
 
 function fixMaterial(mat) {
@@ -617,14 +762,14 @@ function fixMaterial(mat) {
 function buildRunePedestal() {
   const ringGeo = new THREE.RingGeometry(0.5, 0.8, 32);
   const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x5170ff,
+    color: 0x055c9d,
     side: THREE.DoubleSide,
     transparent: true,
     opacity: 0.8
   });
   const ringMesh = new THREE.Mesh(ringGeo, ringMat);
   ringMesh.rotation.x = Math.PI / 2;
-  ringMesh.position.set(0.6, -0.55, 0);
+  ringMesh.position.set(0.72, -0.65, 0);
   avatarGroup.add(ringMesh);
 }
 
@@ -727,14 +872,14 @@ function buildHolographicXiaoRan() {
   // 2. 底部全像符文光圈底座 (Indigo Lotus Rune Pedestal)
   const ringGeo = new THREE.RingGeometry(0.6, 0.85, 32);
   const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x5170ff,
+    color: 0x055c9d,
     side: THREE.DoubleSide,
     transparent: true,
     opacity: 0.8
   });
   const ringMesh = new THREE.Mesh(ringGeo, ringMat);
   ringMesh.rotation.x = Math.PI / 2;
-  ringMesh.position.set(0.6, -0.55, 0);
+  ringMesh.position.set(0.72, -0.65, 0);
   avatarGroup.add(ringMesh);
 
   // 3. 內層亮藍光圈
@@ -810,7 +955,7 @@ function triggerVatColorShift() {
 function build3DFabricBanner() {
   const fabricGeo = new THREE.PlaneGeometry(0.9, 1.4, 10, 10);
   const fabricMat = new THREE.MeshStandardMaterial({
-    color: 0x5170ff,
+    color: 0x055c9d,
     side: THREE.DoubleSide,
     roughness: 0.6
   });
@@ -855,21 +1000,180 @@ function buildIndigoParticleAura() {
 function animateThreeJS() {
   requestAnimationFrame(animateThreeJS);
 
-  const time = Date.now() * 0.002;
+  const now = performance.now();
+  const delta = Math.min((now - lastFrameTime) * 0.001, 0.1);
+  lastFrameTime = now;
+  const time = now * 0.002;
 
-  // 1. 小染懸浮微動與跟隨
+  // 1. 3D 模型登場平滑彈出放大縮小動畫 (Scale Lerp 0 <-> 1.0)
   if (avatarGroup) {
-    avatarGroup.position.y = Math.sin(time * 1.5) * 0.06;
-    avatarGroup.rotation.y = Math.sin(time * 0.8) * 0.08;
+    avatarCurrentScale = THREE.MathUtils.lerp(avatarCurrentScale, avatarTargetScale, 0.12);
+    avatarGroup.scale.set(avatarCurrentScale, avatarCurrentScale, avatarCurrentScale);
+
+    if (avatarCurrentScale < 0.008 && avatarTargetScale === 0) {
+      avatarGroup.visible = false;
+    }
+
+    // 輕微漂浮律動
+    if (avatarGroup.visible) {
+      avatarGroup.position.y = Math.sin(time * 1.6) * 0.035;
+    }
   }
 
-  // 2. 粒子旋轉環繞
+  // 2. 兩段式右手引導骨架動作與平滑過渡 (Skeletal Animation & Lerp)
+  if (loadedVRMModel && avatarGroup && avatarGroup.visible) {
+    poseTimer += delta;
+
+    // 動作自動切換邏輯：動作一 (揮手) 約 3.5 秒 ➔ 動作二 (插腰比1) 約 8 秒，持續循環
+    if (currentPose === 'wave' && poseTimer >= 3.5) {
+      currentPose = 'explain';
+      poseTimer = 0;
+    } else if (currentPose === 'explain' && poseTimer >= 8.0) {
+      currentPose = 'wave';
+      poseTimer = 0;
+    }
+
+    // 定義各動作目標旋轉角度 (弧度 Radian)
+    let target = {
+      rightUpperArm: { x: 0, y: 0, z: 0 },
+      rightLowerArm: { x: 0, y: 0, z: 0 },
+      rightHand: { x: 0, y: 0, z: 0 },
+      leftUpperArm: { x: 0, y: 0, z: 0 },
+      leftLowerArm: { x: 0, y: 0, z: 0 },
+      leftHand: { x: 0, y: 0, z: 0 },
+      head: { x: 0, y: -0.1, z: 0 },
+      fingerCurled: 0
+    };
+
+    if (currentPose === 'wave') {
+      // 動作一：舉起右手揮動打招呼
+      // 右手抬高至頭部斜上方，手肘微彎，手掌朝向鏡頭
+      target.rightUpperArm = { x: -0.25, y: 0.2, z: -2.1 };
+      target.rightLowerArm = { x: 0.0, y: -0.2, z: -0.35 };
+      target.rightHand = { x: 0.0, y: 0.4, z: 0.0 };
+
+      // 左手自然放鬆貼近身側，徹底解除 T-Pose 平舉
+      target.leftUpperArm = { x: 0.1, y: 0.0, z: 1.2 };
+      target.leftLowerArm = { x: 0.1, y: 0.0, z: 0.2 };
+      target.leftHand = { x: 0.0, y: 0.0, z: 0.1 };
+
+      target.fingerCurled = 0; // 手指自然舒展
+    } else {
+      // 動作二：左手插腰 ＋ 右手在腰側舉起比「1」講解
+      // 左手（畫面最右側）：向外側微張，手肘向內大幅彎曲，手腕插在腰際
+      target.leftUpperArm = { x: 0.15, y: -0.2, z: 0.85 };
+      target.leftLowerArm = { x: 0.2, y: 0.6, z: 1.45 };
+      target.leftHand = { x: -0.3, y: 0.0, z: 0.3 };
+
+      // 右手（畫面中央方向）：手肘在腰側高度，前臂向上垂直立起比「1」
+      target.rightUpperArm = { x: 0.35, y: 0.35, z: -0.85 };
+      target.rightLowerArm = { x: -0.2, y: -0.5, z: -1.55 };
+      target.rightHand = { x: 0.0, y: 0.35, z: -0.1 };
+
+      target.fingerCurled = 1; // 右手除食指外收攏比「1」
+    }
+
+    // 關節平滑過渡插值 (THREE.MathUtils.lerp)
+    const lerpRate = 0.075;
+    ['rightUpperArm', 'rightLowerArm', 'rightHand', 'leftUpperArm', 'leftLowerArm', 'leftHand', 'head'].forEach(boneKey => {
+      currentBoneRot[boneKey].x = THREE.MathUtils.lerp(currentBoneRot[boneKey].x, target[boneKey].x, lerpRate);
+      currentBoneRot[boneKey].y = THREE.MathUtils.lerp(currentBoneRot[boneKey].y, target[boneKey].y, lerpRate);
+      currentBoneRot[boneKey].z = THREE.MathUtils.lerp(currentBoneRot[boneKey].z, target[boneKey].z, lerpRate);
+    });
+    currentBoneRot.fingerCurled = THREE.MathUtils.lerp(currentBoneRot.fingerCurled, target.fingerCurled, lerpRate);
+
+    // 應用揮手動態節奏（動作一時右手左右輕快擺動）
+    let waveOffset = 0;
+    if (currentPose === 'wave') {
+      waveOffset = Math.sin(time * 6.5) * 0.28;
+    }
+
+    // 套用關節旋轉至骨骼節點
+    if (vrmBones.rightUpperArm) {
+      vrmBones.rightUpperArm.rotation.set(
+        currentBoneRot.rightUpperArm.x,
+        currentBoneRot.rightUpperArm.y,
+        currentBoneRot.rightUpperArm.z
+      );
+    }
+    if (vrmBones.rightLowerArm) {
+      vrmBones.rightLowerArm.rotation.set(
+        currentBoneRot.rightLowerArm.x,
+        currentBoneRot.rightLowerArm.y,
+        currentBoneRot.rightLowerArm.z + waveOffset
+      );
+    }
+    if (vrmBones.rightHand) {
+      vrmBones.rightHand.rotation.set(
+        currentBoneRot.rightHand.x,
+        currentBoneRot.rightHand.y,
+        currentBoneRot.rightHand.z + waveOffset * 0.75
+      );
+    }
+
+    if (vrmBones.leftUpperArm) {
+      vrmBones.leftUpperArm.rotation.set(
+        currentBoneRot.leftUpperArm.x,
+        currentBoneRot.leftUpperArm.y,
+        currentBoneRot.leftUpperArm.z
+      );
+    }
+    if (vrmBones.leftLowerArm) {
+      vrmBones.leftLowerArm.rotation.set(
+        currentBoneRot.leftLowerArm.x,
+        currentBoneRot.leftLowerArm.y,
+        currentBoneRot.leftLowerArm.z
+      );
+    }
+    if (vrmBones.leftHand) {
+      vrmBones.leftHand.rotation.set(
+        currentBoneRot.leftHand.x,
+        currentBoneRot.leftHand.y,
+        currentBoneRot.leftHand.z
+      );
+    }
+
+    // 呼吸微動與頭部點頭傾聽感
+    if (vrmBones.spine) {
+      vrmBones.spine.position.y = Math.sin(time * 2.0) * 0.015;
+    }
+    if (vrmBones.head) {
+      const nod = Math.sin(time * 1.5) * 0.035;
+      vrmBones.head.rotation.set(
+        currentBoneRot.head.x + nod,
+        currentBoneRot.head.y,
+        currentBoneRot.head.z
+      );
+    }
+
+    // 控制手指骨骼（比「1」手勢：食指伸直，中指/無名指/小指彎曲入掌心）
+    const curlAngle = currentBoneRot.fingerCurled * 1.35;
+    const thumbCurl = currentBoneRot.fingerCurled * 0.85;
+
+    // 食指維持伸直
+    if (vrmBones.rightIndex1) vrmBones.rightIndex1.rotation.z = (1 - currentBoneRot.fingerCurled) * 0.1;
+    if (vrmBones.rightIndex2) vrmBones.rightIndex2.rotation.z = 0;
+
+    // 中指、無名指、小指彎曲收攏
+    if (vrmBones.rightMiddle1) vrmBones.rightMiddle1.rotation.z = curlAngle;
+    if (vrmBones.rightMiddle2) vrmBones.rightMiddle2.rotation.z = curlAngle * 0.8;
+    if (vrmBones.rightRing1) vrmBones.rightRing1.rotation.z = curlAngle;
+    if (vrmBones.rightRing2) vrmBones.rightRing2.rotation.z = curlAngle * 0.8;
+    if (vrmBones.rightLittle1) vrmBones.rightLittle1.rotation.z = curlAngle;
+    if (vrmBones.rightLittle2) vrmBones.rightLittle2.rotation.z = curlAngle * 0.8;
+
+    // 大拇指貼攏
+    if (vrmBones.rightThumb1) vrmBones.rightThumb1.rotation.y = -thumbCurl;
+    if (vrmBones.rightThumb2) vrmBones.rightThumb2.rotation.z = thumbCurl * 0.5;
+  }
+
+  // 3. 粒子旋轉環繞
   if (particleSystem) {
     particleSystem.rotation.y = time * 0.2;
     particleSystem.rotation.x = Math.sin(time * 0.1) * 0.1;
   }
 
-  // 3. 根據目前啟動的地標切換 3D 群組可見度
+  // 4. 根據目前啟動的地標切換 3D 群組可見度
   if (vatGroup) {
     vatGroup.visible = (AR_STATE.activeMarker === 'pot');
     if (vatGroup.visible) {
