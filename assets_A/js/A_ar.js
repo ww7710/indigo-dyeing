@@ -376,8 +376,12 @@ function triggerTargetFound(targetName) {
   }
 
   // 立即重設並啟動動作一（揮手打招呼，持續 3.5 秒）
-  currentPose = 'wave';
-  poseTimer = 0;
+  if (typeof switchPose === 'function') {
+    switchPose('wave');
+  } else {
+    currentPose = 'wave';
+    poseTimer = 0;
+  }
 
   // 輕快音效
   if (window.playIndigoChime) window.playIndigoChime(987.77);
@@ -434,6 +438,17 @@ function initComputerVisionTracking() {
       }
     }
   }, 600);
+
+  // 支援點擊對話框互動切換小染動作（選用加分互動）
+  const dialogBox = document.getElementById('ar-dialog-box');
+  if (dialogBox) {
+    dialogBox.style.cursor = 'pointer';
+    dialogBox.setAttribute('title', '點擊小染對話框可切換導覽動態（揮手打招呼 / 叉腰比1講解）');
+    dialogBox.addEventListener('click', () => {
+      toggleXiaoRanPose();
+      highlightDialogueBox();
+    });
+  }
 }
 
 function resetTrackingReticle(targetName) {
@@ -679,6 +694,29 @@ function cacheVRMBones(rootModel) {
   if (vrmBones.rightLowerArm) vrmBones.rightLowerArm.rotation.z = -0.35;
 }
 
+// 動作切換器（支援自動定時循環與使用者點擊互動）
+function switchPose(newPose, isUserClick = false) {
+  currentPose = newPose;
+  poseTimer = 0;
+  const marker = (typeof MARKERS_DB !== 'undefined' && AR_STATE) ? MARKERS_DB[AR_STATE.activeMarker] : null;
+  const dialogEl = document.getElementById('ar-dialog-text');
+  if (dialogEl && marker) {
+    if (newPose === 'wave') {
+      dialogEl.textContent = `【小染打招呼】嗨！我是導覽員小染！歡迎來到「${marker.name}」，鏡頭對準圖卡即可探索文化亮點喔！✨`;
+      if (isUserClick && window.playIndigoChime) window.playIndigoChime(987.77);
+    } else {
+      dialogEl.textContent = `【小染細說重點】${marker.dialog}`;
+      if (isUserClick && window.playIndigoChime) window.playIndigoChime(784);
+    }
+  }
+}
+window.switchPose = switchPose;
+
+function toggleXiaoRanPose() {
+  switchPose(currentPose === 'wave' ? 'explain' : 'wave', true);
+}
+window.toggleXiaoRanPose = toggleXiaoRanPose;
+
 // 將載入好的 3D 模型注入 Three.js 場景並自動調整比例、朝向與站位
 function applyLoaded3DModel(gltf, filename) {
   const model = gltf.scene || gltf.scenes[0];
@@ -700,9 +738,10 @@ function applyLoaded3DModel(gltf, filename) {
   const scale = size.y > 0 ? targetHeight / size.y : 1.2;
   model.scale.set(scale, scale, scale);
 
-  // 2. 角色定位在畫面偏右下方（導覽員站位，導向中央標記卡）
+  // 2. 角色定位在畫面偏右下方（導覽員站位，導向中央標記卡，高度自然露出上半身與叉腰比1手勢）
   const bottomOffset = box.min.y * scale;
-  model.position.set(0.72, -0.65 - bottomOffset, 0);
+  const baseY = -0.48;
+  model.position.set(0.72, baseY - bottomOffset, 0);
 
   // 3. 朝向修正：徹底解決背對鏡頭問題，翻轉 180 度正面迎向鏡頭，並微傾角引導畫面中央
   model.rotation.y = Math.PI - 0.22;
@@ -769,7 +808,7 @@ function buildRunePedestal() {
   });
   const ringMesh = new THREE.Mesh(ringGeo, ringMat);
   ringMesh.rotation.x = Math.PI / 2;
-  ringMesh.position.set(0.72, -0.65, 0);
+  ringMesh.position.set(0.72, -0.48, 0);
   avatarGroup.add(ringMesh);
 }
 
@@ -1026,11 +1065,9 @@ function animateThreeJS() {
 
     // 動作自動切換邏輯：動作一 (揮手) 約 3.5 秒 ➔ 動作二 (插腰比1) 約 8 秒，持續循環
     if (currentPose === 'wave' && poseTimer >= 3.5) {
-      currentPose = 'explain';
-      poseTimer = 0;
+      switchPose('explain');
     } else if (currentPose === 'explain' && poseTimer >= 8.0) {
-      currentPose = 'wave';
-      poseTimer = 0;
+      switchPose('wave');
     }
 
     // 定義各動作目標旋轉角度 (弧度 Radian)
