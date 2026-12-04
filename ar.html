@@ -1,21 +1,13 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-TW" class="scroll-smooth">
   <head>
+    <!-- ========== 網頁標頭設定與樣式載入 開始 ========== -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>一抹藍 染出傳統新潮流 — AR 實境導覽</title>
 
-    <!-- CSS FILES (與 index.html 相同) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap"
-      rel="stylesheet"
-    />
-
-    <link href="css/bootstrap.min.css" rel="stylesheet" />
-    <link href="css/bootstrap-icons.css" rel="stylesheet" />
-    <link href="css/templatemo-leadership-event.css" rel="stylesheet" />
+    <!-- 全站共用樣式表 -->
+    <link href="css/main.css" rel="stylesheet" />
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -61,7 +53,7 @@
     </script>
 
     <!-- 全站統整視覺樣式表 -->
-    <link rel="stylesheet" href="assets_A/css/A_style.css" />
+    <link rel="stylesheet" href="css/subpages.css" />
 
     <style>
       /* AR 專用動態效果 */
@@ -108,13 +100,14 @@
         animation: floatBubble 1.2s ease-out forwards;
       }
     </style>
+      <!-- ========== 網頁標頭設定與樣式載入 結束 ========== -->
   </head>
 
   <body
     id="top"
     class="text-brand-dark selection:bg-brand-lavender selection:text-brand-dark relative min-h-screen"
   >
-    <!-- 頁首導覽列 (與 index.html 完全相同) -->
+    <!-- ========== 頂部固定導覽列 開始 ========== -->
     <nav class="navbar navbar-expand-lg">
       <div class="container">
         <button
@@ -155,12 +148,13 @@
         </div>
       </div>
     </nav>
+    <!-- ========== 頂部固定導覽列 結束 ========== -->
 
     <!-- AR 主舞台內容區 -->
     <main id="section_1" class="pt-8 sm:pt-12 pb-20 px-3 sm:px-6 lg:px-8">
       <div class="max-w-6xl mx-auto space-y-8">
         
-        <!-- 1. AR 頁面頂部大標與系統簡介 -->
+        <!-- ========== 區段 1：AR 頁面標題與系統簡介 開始 ========== -->
         <section class="text-center space-y-3 pt-2">
           <!-- <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-brand-sky/30 border border-brand-lavender text-xs font-bold text-brand-deep tracking-wider">
             <span class="w-2.5 h-2.5 rounded-full bg-brand-deep animate-ping"></span>
@@ -179,7 +173,9 @@
           </p>
         </section>
 
-        <!-- 2. AR 主視窗與控制中樞 (AR Viewport & Control Deck) -->
+        <!-- ========== 區段 1：AR 頁面標題與系統簡介 結束 ========== -->
+
+        <!-- ========== 區段 2：AR 實境舞台與模擬控制視窗 開始 ========== -->
         <section class="glass-card p-4 sm:p-6 border-2 border-brand-lavender bg-white/95 space-y-5 shadow-2xl">
           
           <!-- 頂部功能與狀態列 (Control Bar) -->
@@ -199,7 +195,7 @@
                 class="px-3.5 py-1.5 rounded-xl bg-[#C77E63] hover:bg-[#b36d53] text-white text-xs font-bold transition shadow flex items-center gap-1.5 active:scale-95"
                 title="手動模擬掃描當前標記卡並召喚導覽員柯山菁"
               >
-                <i class="bi bi-upc-scan"></i>
+                <svg class="inline-svg-icon" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v3a.5.5 0 0 1-1 0v-3A1.5 1.5 0 0 1 1.5 0h3a.5.5 0 0 1 0 1zM11 .5a.5.5 0 0 1 .5-.5h3A1.5 1.5 0 0 1 16 1.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 1-.5-.5M.5 11a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 1 0 1h-3A1.5 1.5 0 0 1 0 14.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a.5.5 0 0 1 0-1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 .5-.5M3 4.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0z"/></svg>
                 <span>模擬掃描標記卡</span>
               </button>
               <button
@@ -207,7 +203,7 @@
                 class="px-3 py-1.5 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-xs font-bold transition shadow flex items-center gap-1 active:scale-95"
                 title="收回柯山菁並重新進入待機掃描模式"
               >
-                <i class="bi bi-arrow-counterclockwise"></i>
+                <svg class="inline-svg-icon" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></svg>
                 <span>重置掃描狀態</span>
               </button>
               <button
@@ -222,14 +218,14 @@
                 class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition border border-slate-300 flex items-center gap-1 active:scale-95"
                 title="切換前置/後置鏡頭"
               >
-                <i class="bi bi-arrow-repeat"></i>
+                <svg class="inline-svg-icon" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9"/><path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5 5 0 0 0 8 3M3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9z"/></svg>
                 <span class="hidden sm:inline">翻轉鏡頭</span>
               </button>
               <button
                 id="btn-open-markers-modal"
                 class="px-3.5 py-1.5 rounded-xl bg-brand-sky/30 hover:bg-brand-sky/60 text-brand-dark text-xs font-bold transition border border-brand-lavender flex items-center gap-1 active:scale-95"
               >
-                <i class="bi bi-qr-code-scan"></i>
+                <svg class="inline-svg-icon" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 .5A.5.5 0 0 1 .5 0h3a.5.5 0 0 1 0 1H1v2.5a.5.5 0 0 1-1 0zm12 0a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0V1h-2.5a.5.5 0 0 1-.5-.5M.5 12a.5.5 0 0 1 .5.5V15h2.5a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1 0-1H15v-2.5a.5.5 0 0 1 .5-.5M4 4h1v1H4z"/><path d="M7 2H2v5h5zM3 3h3v3H3zm2 8H4v1h1z"/><path d="M7 9H2v5h5zm-4 1h3v3H3zm8-6h1v1h-1z"/><path d="M9 2h5v5H9zm1 1v3h3V3zM8 8v2h1v1H8v1h2v-2h1v2h1v-1h2v-1h-3V8zm2 2H9V9h1zm4 2h-1v1h-2v1h3zm-4 2v-1H8v1z"/><path d="M12 9h2V8h-2z"/></svg>
                 <span>圖卡列印/下載</span>
               </button>
             </div>
@@ -244,13 +240,13 @@
               autoplay
               playsinline
               muted
-              class="hidden absolute inset-0 w-full h-full object-cover"
+              class="hidden absolute inset-0 w-full h-full object-cover z-0"
             ></video>
 
             <!-- 視訊圖層 2：老街模擬實景背景 (未開鏡頭或離線時展示) -->
             <div
               id="ar-sim-bg"
-              class="absolute inset-0 w-full h-full bg-cover bg-center transition-all duration-700"
+              class="absolute inset-0 w-full h-full bg-cover bg-center transition-all duration-700 z-0"
               style="background-image: url('images/Street Scenes in Sanxia.jpg');"
             >
               <!-- 模擬相機環境中放置的目標標記圖卡 (Target Marker in Simulated Room) -->
@@ -274,18 +270,18 @@
                     id="sim-card-hint"
                     class="absolute -bottom-4 inset-x-2 py-1 px-2 rounded-lg bg-slate-900/90 border border-amber-400/60 text-amber-300 text-[11px] font-bold text-center shadow-lg flex items-center justify-center gap-1.5 transition-all group-hover:bg-[#C77E63] group-hover:text-white"
                   >
-                    <i class="bi bi-hand-index-thumb animate-bounce"></i>
+                    <svg class="inline-svg-icon animate-bounce" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.75 1a.75.75 0 0 1 .75.75V8a.5.5 0 0 0 1 0V5.467l.086-.004c.317-.012.637-.008.816.027.134.027.294.096.448.182.077.042.15.147.15.314V8a.5.5 0 0 0 1 0V6.435l.106-.01c.316-.024.584-.01.708.04.119.046.22.14.302.273.063.104.104.22.126.322V8a.5.5 0 0 0 1 0V7.107c.235.063.489.18.705.335.222.16.37.372.37.558V10.5c0 1.41-.498 2.755-1.396 3.747-.45.497-.997.893-1.608 1.157a5.5 5.5 0 0 1-2.161.446c-1.57 0-2.996-.762-3.93-2.012l-.022-.03-2.16-3.241a.75.75 0 0 1 1.247-.833l.916 1.374A.5.5 0 0 0 4.5 11V1.75A.75.75 0 0 1 5.25 1z"/></svg>
                     <span id="sim-card-hint-text">點擊卡片模擬掃描</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 視訊圖層 3：Three.js 3D WebGL Canvas 實境空間疊加層 -->
-            <div id="ar-three-container" class="absolute inset-0 w-full h-full pointer-events-none z-10"></div>
+            <!-- 視訊圖層 3：Three.js 3D WebGL Canvas 實境空間疊加層 (高於背景與掃描框圖層) -->
+            <div id="ar-three-container" class="absolute inset-0 w-full h-full pointer-events-none z-[15]" style="z-index: 15;"></div>
 
             <!-- 視訊圖層 4：電腦視覺 HUD 鎖定器與光學瞄準線 (CV Tracking Reticle) -->
-            <div id="ar-tracking-reticle" class="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-2xl border-2 border-dashed border-amber-400/60 animate-pulse pointer-events-none z-20 transition-all duration-300 flex flex-col items-center justify-center gap-3">
+            <div id="ar-tracking-reticle" class="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-2xl border-2 border-dashed border-amber-400/60 animate-pulse pointer-events-none z-10 transition-all duration-300 flex flex-col items-center justify-center gap-3">
               <!-- 瞄準框四角托架 -->
               <div class="hud-bracket -top-1 -left-1 border-t-4 border-l-4"></div>
               <div class="hud-bracket -top-1 -right-1 border-t-4 border-r-4"></div>
@@ -300,7 +296,7 @@
 
               <!-- 待機引導提示 (Standby Guide Tag) -->
               <div id="reticle-standby-text" class="text-amber-300 text-[11px] sm:text-xs font-bold text-center bg-slate-950/80 px-3 py-1.5 rounded-lg border border-amber-400/40 backdrop-blur-sm pointer-events-none transition-all shadow-lg flex items-center gap-1.5">
-                <i class="bi bi-upc-scan animate-pulse"></i>
+                <svg class="inline-svg-icon animate-pulse" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v3a.5.5 0 0 1-1 0v-3A1.5 1.5 0 0 1 1.5 0h3a.5.5 0 0 1 0 1zM11 .5a.5.5 0 0 1 .5-.5h3A1.5 1.5 0 0 1 16 1.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 1-.5-.5M.5 11a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 1 0 1h-3A1.5 1.5 0 0 1 0 14.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a.5.5 0 0 1 0-1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 .5-.5M3 4.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0z"/></svg>
                 <span>待機中：請點擊標記卡或開啟相機</span>
               </div>
             </div>
@@ -343,7 +339,7 @@
                   class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-xl transition flex items-center gap-2 active:scale-95"
                   title="將當前畫面與柯山菁合成官方認證拍貼明信片"
                 >
-                  <i class="bi bi-camera-fill"></i>
+                  <svg class="inline-svg-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/><path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/></svg>
                   <span>AR 拍照留念並存檔</span>
                 </button>
               </div>
@@ -487,7 +483,7 @@
               </div>
               <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-deep">
                 <span>切換至此標記</span>
-                <i class="bi bi-arrow-right"></i>
+                <svg class="inline-svg-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg>
               </div>
             </div>
 
@@ -514,7 +510,7 @@
               </div>
               <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-deep">
                 <span>切換至此標記</span>
-                <i class="bi bi-arrow-right"></i>
+                <svg class="inline-svg-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg>
               </div>
             </div>
 
@@ -541,7 +537,7 @@
               </div>
               <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-deep">
                 <span>切換至此標記</span>
-                <i class="bi bi-arrow-right"></i>
+                <svg class="inline-svg-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg>
               </div>
             </div>
           </div>
@@ -596,6 +592,7 @@
           </div>
         </section> -->
 
+        <!-- ========== 區段 3：實體 AR 標記圖卡指引 結束 ========== -->
       </div>
     </main>
 
@@ -685,10 +682,8 @@
 
     
 
-    <!-- ==========================================================================
-       全站頁尾 (Footer - 與 index.html 完全相同)
-       ========================================================================== -->
-    <footer class="site-footer" style="background-color: #254A64">
+    <!-- ========== 全站頁尾與版權宣告 開始 ========== -->
+    <footer class="site-footer" style="background-color: var(--color-indigo-navy, #055c9d)">
       <div class="container">
         <div class="row align-items-center">
           <div class="col-lg-12 col-12 border-bottom pb-5 mb-5">
@@ -726,22 +721,17 @@
           <div class="col-lg-5 col-12 ms-lg-auto">
             <div class="copyright-text-wrap d-flex align-items-center">
               <p class="copyright-text ms-lg-auto me-4 mb-0">
-                版權所有 © 中壢高商專題小組 <br />保留所有解釋權利。
-                <br /><br />網頁設計者:
-                <a
-                  title="CSS Templates"
-                  rel="sponsored"
-                  href="https://templatemo.com"
-                  target="_blank"
-                  >TemplateMo</a
-                >／製作者：中壢高商專題小組
+                © 2026 一抹藍・染出傳統新潮流｜三峽藍染文化數位推廣專題
+                <br />中壢高商專題小組製作・保留所有權利
+                <!-- 預留組員姓名位置：如需公開展示組員名單，可於此處補充姓名 -->
               </p>
-              <a href="#top" class="bi-arrow-up arrow-icon custom-link"></a>
+              <a href="#top" class="arrow-icon custom-link" aria-label="回到頁面頂部"><svg class="inline-svg-icon" width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5"/></svg></a>
             </div>
           </div>
         </div>
       </div>
     </footer>
+    <!-- ========== 全站頁尾與版權宣告 結束 ========== -->
 
     <!-- 資料來源彈出式視窗 (sourceModal) -->
     <dialog
@@ -910,7 +900,7 @@
       >
         <img
           src="images/ar/xiaoran_ar_avatar.jpg"
-          onerror="this.onerror = null; this.src = 'assets_A/images/xiaoran_avatar.png';"
+          onerror="this.onerror = null; this.src = 'images/xiaoran_avatar.jpg';"
           alt="柯山菁頭像"
           class="w-full h-full object-cover"
         />
@@ -919,13 +909,10 @@
     </aside>
 
     <!-- JAVASCRIPT FILES (與 index.html 相同) -->
-    <script src="js/jquery.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-    <script src="js/jquery.sticky.js"></script>
     <script src="js/custom.js"></script>
 
     <!-- 全站共用與頁面專屬 JavaScript 腳本 -->
-    <script src="assets_A/js/A_common.js"></script>
-    <script src="assets_A/js/A_ar.js"></script>
+    <script src="js/A_common.js"></script>
+    <script src="js/A_ar.js"></script>
   </body>
 </html>

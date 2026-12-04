@@ -1,0 +1,1075 @@
+/* ==========================================================================
+   一抹藍・染出傳統新潮流｜三峽藍染文化數位推廣專題
+   全站核心樣式表 (css/main.css)
+   --------------------------------------------------------------------------
+   目錄 (Table of Contents)
+   1. 全站核心色彩變數與系統內建字型堆疊 (:root & Base Reset)
+   2. 基礎文字排版與通用元件 (Typography & Helpers)
+   3. 原生響應式格線系統與間距工具類別 (Native Grid & Utilities，取代 Bootstrap)
+   4. 頂部黏滯導覽列與手機版漢堡選單 (Sticky Navbar & Mobile Toggle)
+   5. 全站品牌按鈕與表單輸入框樣式 (Buttons, Forms & Spinner)
+   6. 首頁主視覺 Hero 區段與 Video 背景 (Hero Section)
+   7. 行動呼籲橫幅區段 (Call To Action Sections)
+   8. 角色誕生與應用頁籤切換區段 (Tabs & Schedule Showcase)
+   9. 工坊場地資訊與 Google 地圖區段 (Venue & Map)
+   10. 意見回饋表單區段 (Contact Form)
+   11. 全站頁尾與返回頂部按鈕 (Site Footer & Back-to-Top)
+   12. RWD 響應式斷點微調 (Responsive Media Queries)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 全站核心色彩變數與系統內建字型堆疊 (:root & Base Reset)
+   -------------------------------------------------------------------------- */
+:root {
+  /* 品牌五大核心純色色彩系統 */
+  --color-cream-white: #F7F1E7;    /* 奶油白 50%：整體網站主要背景 */
+  --color-indigo-navy: #055c9d;    /* 植物靛藍 25%：主要品牌色、導覽列與頁尾 */
+  --color-plant-green: #7a9a76;    /* 草木綠 12%：天然植物與次要品牌色 */
+  --color-cloth-natural: #D5BDA0;  /* 染布原色 8%：卡片、插圖與區塊裝飾 */
+  --color-dirt-path: #bda07b;      /* S型泥土小路專用色（避免與卡片裝飾撞色） */
+  --color-terracotta: #C77E63;     /* 陶土橘 5%：重點按鈕、Hover 高亮與小面積強調 */
+  --color-dark-text: #1E2D3B;      /* 深靛灰：內文主要深色文字 */
+  --color-text-muted: #52606D;     /* 次要文字灰 */
+
+  /* 語意化功能變數對應 */
+  --white-color: #ffffff;
+  --primary-color: var(--color-terracotta);
+  --secondary-color: var(--color-plant-green);
+  --section-bg-color: transparent;
+  --dark-color: var(--color-dark-text);
+  --navbar-bg-color: var(--color-indigo-navy);
+  --p-color: var(--color-dark-text);
+  --highlight-icon-color: var(--color-terracotta);
+
+  /* 系統內建無襯線字型堆疊（無外部字型依賴） */
+  --body-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+
+  /* 字級階層與字重規範 */
+  --h1-font-size: 62px;
+  --h2-font-size: 48px;
+  --h3-font-size: 36px;
+  --h4-font-size: 32px;
+  --h5-font-size: 24px;
+  --h6-font-size: 22px;
+  --p-font-size: 18px;
+  --menu-font-size: 16px;
+  --copyright-text-font-size: 16px;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  padding-top: 76px;
+  background-color: var(--color-cream-white);
+  color: var(--color-dark-text);
+  font-family: var(--body-font-family);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  overflow-x: clip;
+}
+
+img,
+svg,
+iframe,
+video {
+  vertical-align: middle;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+iframe {
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   2. 基礎文字排版與通用元件 (Typography & Helpers)
+   -------------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  letter-spacing: -1px;
+  color: var(--dark-color);
+}
+
+h1 {
+  font-size: var(--h1-font-size);
+  letter-spacing: -2px;
+}
+
+h2 {
+  font-size: var(--h2-font-size);
+  letter-spacing: -2px;
+}
+
+h3 {
+  font-size: var(--h3-font-size);
+}
+
+h4 {
+  font-size: var(--h4-font-size);
+}
+
+h5 {
+  font-size: var(--h5-font-size);
+  line-height: normal;
+}
+
+h6 {
+  font-size: var(--h6-font-size);
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: var(--p-color);
+  font-size: var(--p-font-size);
+  font-weight: var(--font-weight-normal);
+}
+
+ul li {
+  color: var(--p-color);
+  font-size: var(--p-font-size);
+  font-weight: var(--font-weight-normal);
+}
+
+a,
+button {
+  touch-action: manipulation;
+  transition: all 0.3s ease;
+}
+
+a {
+  color: var(--p-color);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--primary-color);
+}
+
+::selection {
+  background: var(--primary-color);
+  color: var(--white-color);
+}
+
+::-moz-selection {
+  background: var(--primary-color);
+  color: var(--white-color);
+}
+
+b,
+strong {
+  font-weight: var(--font-weight-bold);
+}
+
+.section-padding {
+  padding-top: 120px;
+  padding-bottom: 120px;
+}
+
+/* 標題強調純色文字規範 */
+.titleA,
+.hero .titleA {
+  color: var(--color-indigo-navy, #055c9d) !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* 角色家族重疊頭像群組 */
+.avatar-image {
+  border: 2px solid var(--white-color);
+  border-radius: 100px;
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+}
+
+.avatar-image-left {
+  position: relative;
+  left: -10px;
+}
+
+.avatar-image-left + .avatar-image-left {
+  left: -20px;
+}
+
+.avatar-image-left + .avatar-image-left + .avatar-image-left {
+  left: -30px;
+}
+
+.avatar-image-left + .avatar-image-left + .avatar-image-left + .avatar-image-left {
+  left: -40px;
+}
+
+/* 內嵌 SVG 圖示預設對齊 */
+.inline-svg-icon {
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. 原生響應式格線系統與間距工具類別 (Native Grid & Utilities，取代 Bootstrap)
+   -------------------------------------------------------------------------- */
+.container {
+  width: 100%;
+  padding-left: 12px;
+  padding-right: 12px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 576px) { .container { max-width: 540px; } }
+@media (min-width: 768px) { .container { max-width: 720px; } }
+@media (min-width: 992px) { .container { max-width: 960px; } }
+@media (min-width: 1200px) { .container { max-width: 1140px; } }
+@media (min-width: 1400px) { .container { max-width: 1320px; } }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -12px;
+  margin-right: -12px;
+}
+
+.row > * {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.col-12 {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .col-md-4 { flex: 0 0 auto; width: 33.333333%; }
+  .col-md-6 { flex: 0 0 auto; width: 50%; }
+}
+
+@media (min-width: 992px) {
+  .col-lg-3 { flex: 0 0 auto; width: 25%; }
+  .col-lg-4 { flex: 0 0 auto; width: 33.333333%; }
+  .col-lg-5 { flex: 0 0 auto; width: 41.666667%; }
+  .col-lg-6 { flex: 0 0 auto; width: 50%; }
+  .col-lg-7 { flex: 0 0 auto; width: 58.333333%; }
+  .col-lg-8 { flex: 0 0 auto; width: 66.666667%; }
+  .col-lg-10 { flex: 0 0 auto; width: 83.333333%; }
+  .col-lg-12 { flex: 0 0 auto; width: 100%; }
+}
+
+/* Flexbox 與顯示輔助 */
+.d-flex { display: flex !important; }
+.d-inline { display: inline !important; }
+.d-none { display: none !important; }
+.flex-column { flex-direction: column !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.justify-content-center { justify-content: center !important; }
+.align-items-center { align-items: center !important; }
+.align-items-baseline { align-items: baseline !important; }
+
+/* 外距與內距工具類別 (對應既有 HTML 排版間距) */
+.m-auto { margin: auto !important; }
+.mx-auto { margin-left: auto !important; margin-right: auto !important; }
+.ms-auto { margin-left: auto !important; }
+.me-2 { margin-right: 0.5rem !important; }
+.me-3 { margin-right: 1rem !important; }
+.me-4 { margin-right: 1.5rem !important; }
+.ms-3 { margin-left: 1rem !important; }
+.mx-1 { margin-left: 0.25rem !important; margin-right: 0.25rem !important; }
+.mx-3 { margin-left: 1rem !important; margin-right: 1rem !important; }
+.mt-1 { margin-top: 0.25rem !important; }
+.mt-2 { margin-top: 0.5rem !important; }
+.mt-3 { margin-top: 1rem !important; }
+.mt-4 { margin-top: 1.5rem !important; }
+.mt-5 { margin-top: 3rem !important; }
+.mb-0 { margin-bottom: 0 !important; }
+.mb-2 { margin-bottom: 0.5rem !important; }
+.mb-3 { margin-bottom: 1rem !important; }
+.mb-4 { margin-bottom: 1.5rem !important; }
+.mb-5 { margin-bottom: 3rem !important; }
+.py-4 { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+.pb-5 { padding-bottom: 3rem !important; }
+
+@media (min-width: 992px) {
+  .mx-lg-0 { margin-left: 0 !important; margin-right: 0 !important; }
+  .ms-lg-auto { margin-left: auto !important; }
+  .mt-lg-0 { margin-top: 0 !important; }
+  .mx-lg-5 { margin-left: 3rem !important; margin-right: 3rem !important; }
+}
+
+/* 文字與外觀工具類別 */
+.text-center { text-align: center !important; }
+.text-white { color: #ffffff !important; }
+.bg-white { background-color: #ffffff !important; }
+.img-fluid { max-width: 100%; height: auto; }
+.shadow-lg { box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important; }
+.border-bottom { border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important; }
+
+/* --------------------------------------------------------------------------
+   4. 頂部固定導覽列與手機版漢堡選單 (Fixed Navbar & Mobile Toggle)
+   -------------------------------------------------------------------------- */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1050;
+  background: var(--navbar-bg-color);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 15px;
+  padding-bottom: 15px;
+  transition: box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.navbar.is-scrolled {
+  box-shadow: 0 6px 20px rgba(30, 45, 59, 0.18);
+}
+
+.navbar > .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar-brand {
+  font-size: 20px;
+  line-height: 1.2rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-cream-white);
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.navbar-brand:hover {
+  color: #ffffff;
+}
+
+.brand-logo {
+  width: auto;
+  height: 42px;
+  max-height: 42px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.brand-text {
+  display: inline-block;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.navbar-nav {
+  display: flex;
+  flex-direction: column;
+  padding-left: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.navbar-nav .nav-link {
+  display: block;
+  color: var(--white-color);
+  font-size: var(--menu-font-size);
+  font-weight: var(--font-weight-medium);
+  padding-top: 15px;
+  padding-bottom: 15px;
+  text-decoration: none;
+}
+
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link:hover {
+  color: var(--primary-color);
+}
+
+/* 漢堡選單按鈕 (僅於寬度 < 992px 顯示) */
+.navbar-toggler {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  margin: 0;
+  width: 30px;
+  height: 35px;
+  outline: none;
+  background: transparent;
+}
+
+.navbar-toggler:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.navbar-toggler .navbar-toggler-icon {
+  background: var(--white-color);
+  transition: background 10ms 300ms ease;
+  display: block;
+  width: 30px;
+  height: 2px;
+  position: relative;
+}
+
+.navbar-toggler .navbar-toggler-icon::before,
+.navbar-toggler .navbar-toggler-icon::after {
+  transition: top 300ms 350ms ease, transform 300ms 50ms ease;
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--white-color);
+  width: 30px;
+  height: 2px;
+  content: "";
+}
+
+.navbar-toggler .navbar-toggler-icon::before {
+  top: -8px;
+}
+
+.navbar-toggler .navbar-toggler-icon::after {
+  top: 8px;
+}
+
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon {
+  background: transparent;
+}
+
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::before,
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::after {
+  transition: top 300ms 50ms ease, transform 300ms 350ms ease;
+  top: 0;
+}
+
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::before {
+  transform: rotate(45deg);
+}
+
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::after {
+  transform: rotate(-45deg);
+}
+
+/* 導覽列摺疊開關控制 (純 CSS + JS .show 切換) */
+.navbar-collapse {
+  flex-basis: 100%;
+  flex-grow: 1;
+  align-items: center;
+}
+
+@media (max-width: 991px) {
+  .navbar-collapse.collapse:not(.show) {
+    display: none !important;
+  }
+  .navbar-collapse.collapse.show {
+    display: block !important;
+    visibility: visible !important;
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+}
+
+@media (min-width: 992px) {
+  .navbar-expand-lg .navbar-toggler {
+    display: none;
+  }
+  .navbar-expand-lg .navbar-collapse {
+    display: flex !important;
+    visibility: visible !important;
+    flex-basis: auto;
+  }
+  .navbar-expand-lg .navbar-nav {
+    flex-direction: row;
+  }
+  .navbar-expand-lg .navbar-nav .nav-link {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. 全站品牌按鈕與表單輸入框樣式 (Buttons, Forms & Spinner)
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-block;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.custom-btn,
+.navbar-expand-lg .navbar-nav .nav-link.custom-btn,
+.navbar-nav .nav-link.custom-btn {
+  background: var(--navbar-bg-color);
+  border-radius: 100px;
+  color: var(--white-color);
+  font-size: var(--copyright-text-font-size);
+  font-weight: var(--font-weight-bold);
+  padding: 10px 20px;
+}
+
+.custom-border-btn {
+  background: transparent;
+  border: 2px solid var(--primary-color);
+  color: var(--primary-color);
+}
+
+.custom-btn:hover,
+.navbar-expand-lg .navbar-nav .nav-link.custom-btn:hover,
+.navbar-nav .nav-link.custom-btn:hover {
+  background: var(--color-terracotta);
+  color: #ffffff;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-dark-text);
+  background-color: #FAF8F5;
+  border: 1.5px solid #D5BDA0;
+  border-radius: 8px;
+  padding: 12px 14px;
+  appearance: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+/* 送出按鈕 Loading 轉圈動畫 (純 CSS，取代 Bootstrap Spinner) */
+.spinner-border {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: -0.15em;
+  border: 0.2em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spinnerRotate 0.75s linear infinite;
+}
+
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+  border-width: 2px;
+}
+
+@keyframes spinnerRotate {
+  to { transform: rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   6. 首頁主視覺 Hero 區段與 Video 背景 (Hero Section)
+   -------------------------------------------------------------------------- */
+.hero {
+  position: relative;
+  height: calc(90vh - 84px);
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  background: rgba(37, 74, 100, 0.45);
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin-bottom: -5px;
+  pointer-events: none;
+}
+
+.hero-text {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.hero .arrow-icon {
+  position: relative;
+  top: 50px;
+}
+
+.video-wrap {
+  z-index: -100;
+}
+
+.custom-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+.arrow-icon {
+  background: var(--section-bg-color);
+  border-radius: 100px;
+  color: var(--dark-color);
+  font-size: var(--h5-font-size);
+  width: 50px;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+}
+
+.hero .arrow-icon {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-indigo-navy);
+}
+
+.arrow-icon:hover {
+  background: var(--primary-color);
+  color: var(--white-color);
+}
+
+/* --------------------------------------------------------------------------
+   7. 行動呼籲橫幅區段 (Call To Action Sections)
+   -------------------------------------------------------------------------- */
+.call-to-action {
+  background-image: url("../images/Studio Photos.jpg");
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: cover;
+  background-attachment: fixed;
+  position: relative;
+}
+
+.call-to-action::after {
+  content: "";
+  background: rgba(0, 0, 0, 0.45);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.call-to-action .row {
+  position: relative;
+  z-index: 2;
+}
+
+.call-to-action .custom-btn {
+  background: var(--white-color);
+  color: var(--dark-color);
+}
+
+.call-to-action .custom-btn:hover {
+  background: var(--primary-color);
+  color: var(--white-color);
+}
+
+/* AR 實境體驗橫幅 */
+.call-to-actionA {
+  background-image: url("../images/Street Scenes in Sanxia.jpg");
+  background-repeat: no-repeat;
+  background-position: top;
+  background-size: cover;
+  background-attachment: fixed;
+  position: relative;
+}
+
+.call-to-actionA::after {
+  content: "";
+  background: rgba(0, 0, 0, 0.45);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.call-to-actionA .row {
+  position: relative;
+  z-index: 2;
+}
+
+.call-to-actionA .custom-btn {
+  background: var(--white-color);
+  color: var(--dark-color);
+}
+
+.call-to-actionA .custom-btn:hover {
+  background: var(--primary-color);
+  color: var(--white-color);
+}
+
+/* --------------------------------------------------------------------------
+   8. 角色誕生與應用頁籤切換區段 (Tabs & Schedule Showcase)
+   -------------------------------------------------------------------------- */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.nav-tabs {
+  border-bottom: 0;
+}
+
+.nav-tabs .nav-link,
+.nav-tabs .nav-link span {
+  display: block;
+  text-align: left;
+}
+
+.nav-tabs .nav-link small {
+  display: block;
+  font-size: 18px;
+  font-weight: normal;
+  color: var(--p-color);
+}
+
+.nav-tabs .nav-link {
+  background: var(--white-color);
+  border-radius: 0;
+  border: 0;
+  border-left: 3px solid var(--section-bg-color);
+  padding: 20px 30px;
+  transition: all 0.3s ease;
+  width: 25%;
+  cursor: pointer;
+}
+
+.nav-tabs .nav-link:first-child {
+  border-left-color: transparent;
+}
+
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-link:focus,
+.nav-tabs .nav-link:hover {
+  border-left-color: var(--primary-color);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+}
+
+.nav-tabs .nav-link.active h3,
+.nav-tabs .nav-link:focus h3,
+.nav-tabs .nav-link:hover h3 {
+  color: var(--primary-color);
+}
+
+.tab-content > .tab-pane {
+  display: none;
+}
+
+.tab-content > .tab-pane.active {
+  display: block;
+}
+
+.fade {
+  transition: opacity 0.25s linear;
+}
+
+.fade:not(.show) {
+  opacity: 0;
+}
+
+.fade.show {
+  opacity: 1;
+}
+
+.schedule-image {
+  border-radius: 20px;
+}
+
+/* 小染形象 IP 與頁籤區塊水平框線微調 */
+#section_2 .avatar-group,
+.about .avatar-group {
+  border: none !important;
+  border-top: none !important;
+}
+
+#section_4 .row.border-bottom,
+#section_4 .border-bottom,
+.schedule .row.border-bottom,
+.schedule .border-bottom {
+  border: none !important;
+  border-bottom: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. 工坊場地資訊與 Google 地圖區段 (Venue & Map)
+   -------------------------------------------------------------------------- */
+.venue {
+  background: var(--section-bg-color);
+}
+
+.venue-thumb {
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.venue-info-title,
+.venue-info-body {
+  padding: 40px;
+}
+
+.venue-info-title {
+  background: var(--navbar-bg-color);
+  padding: 20px 40px;
+}
+
+/* --------------------------------------------------------------------------
+   10. 意見回饋表單區段 (Contact Form)
+   -------------------------------------------------------------------------- */
+.contact {
+  background-image: url("../images/mail.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.contact-form {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.contact-form h2 {
+  background: var(--navbar-bg-color);
+  color: var(--white-color);
+  padding: 30px 50px;
+}
+
+.contact-form .row {
+  padding: 50px;
+}
+
+.custom-form .form-control,
+.contact-form .form-control {
+  border: 1.5px solid #D5BDA0;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background-color: #FAF8F5;
+  color: var(--color-dark-text, #1E2D3B);
+  font-size: 1rem;
+  margin-bottom: 24px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.custom-form .form-control::placeholder,
+.contact-form .form-control::placeholder {
+  color: #8C827A;
+  opacity: 0.85;
+}
+
+.custom-form .form-control:focus,
+.contact-form .form-control:focus {
+  border-color: #055c9d;
+  background-color: #ffffff;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(5, 92, 157, 0.18);
+}
+
+.custom-form button[type="submit"] {
+  background: var(--color-indigo-navy, #055c9d);
+  border-radius: 100px;
+  color: var(--white-color);
+  font-weight: var(--font-weight-bold);
+  padding: 12px 20px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 0;
+}
+
+.custom-form button[type="submit"]:hover,
+.custom-form button[type="submit"]:focus {
+  background: var(--color-terracotta, #C77E63);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(199, 126, 99, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   11. 全站頁尾與返回頂部按鈕 (Site Footer & Back-to-Top)
+   -------------------------------------------------------------------------- */
+.site-footer {
+  padding-top: 100px;
+  padding-bottom: 100px;
+  background-color: var(--color-indigo-navy);
+  color: var(--color-cream-white);
+}
+
+.site-footer .navbar-brand {
+  color: var(--color-cream-white);
+}
+
+.site-footer .copyright-text {
+  font-size: var(--copyright-text-font-size);
+  color: #EAE5DE;
+}
+
+.footer-menu {
+  margin: 0;
+  padding: 0;
+}
+
+.footer-menu-item {
+  list-style: none;
+}
+
+.footer-menu-link,
+button.footer-menu-link,
+a.footer-menu-link {
+  font-size: var(--copyright-text-font-size);
+  display: inline-block;
+  vertical-align: top;
+  margin-right: 20px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #EAE5DE;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: inherit;
+  transition: all 0.3s ease;
+}
+
+.footer-menu-link:hover,
+button.footer-menu-link:hover,
+a.footer-menu-link:hover {
+  color: var(--primary-color);
+}
+
+.site-footer .arrow-icon {
+  background: #F7F1E7;
+  color: var(--color-indigo-navy);
+  flex-shrink: 0;
+}
+
+.site-footer .arrow-icon:hover {
+  background: var(--color-terracotta);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   12. RWD 響應式斷點微調 (Responsive Media Queries)
+   -------------------------------------------------------------------------- */
+@media screen and (max-width: 991px) {
+  h1 { font-size: 48px; }
+  h2 { font-size: 36px; }
+  h3 { font-size: 32px; }
+  h4 { font-size: 28px; }
+  h5 { font-size: 20px; }
+  h6 { font-size: 18px; }
+
+  .section-padding,
+  .site-footer {
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .custom-btn {
+    font-size: var(--copyright-text-font-size);
+    padding: 8px 16px;
+  }
+
+  .navbar-expand-lg .navbar-nav .nav-link {
+    padding-left: 0;
+  }
+
+  .navbar-nav .nav-link {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .hero {
+    height: calc(75vh - 78.39px);
+  }
+
+  .nav-tabs .nav-link {
+    width: 50%;
+  }
+
+  .copyright-text-wrap {
+    margin-top: 20px;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  h1 { font-size: 38px; }
+  h2 { font-size: 32px; }
+  h3 { font-size: 28px; }
+  h4 { font-size: 24px; }
+  h5 { font-size: 20px; }
+
+  .navbar-brand {
+    font-size: 16px;
+  }
+
+  .custom-btn {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+
+  .nav-tabs .nav-link {
+    margin-right: 0;
+    margin-left: 0;
+    padding: 15px;
+  }
+
+  .hero-text {
+    width: 100%;
+  }
+
+  .footer-menu-link {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+
+  .footer-menu,
+  .copyright-text-wrap {
+    justify-content: center;
+  }
+}

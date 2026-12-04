@@ -97,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================================
 let mediaStream = null;
 
+// 初始化實景相機按鈕與翻轉鏡頭監聽事件
 function initCameraEngine() {
   const toggleCamBtn = document.getElementById('btn-toggle-cam');
   const flipCamBtn = document.getElementById('btn-flip-cam');
@@ -126,6 +127,7 @@ function initCameraEngine() {
   }
 }
 
+// 啟動 WebRTC 裝置攝影機串流（若拒絕或失敗則降級回模擬背景）
 async function startCamera() {
   const video = document.getElementById('ar-video');
   const simBg = document.getElementById('ar-sim-bg');
@@ -180,6 +182,7 @@ async function startCamera() {
   }
 }
 
+// 停止攝影機串流並恢復模擬實景背景
 function stopCamera() {
   const video = document.getElementById('ar-video');
   const simBg = document.getElementById('ar-sim-bg');
@@ -238,6 +241,7 @@ function initMarkerSelector() {
   }
 }
 
+// 切換 AR 地標圖卡並同步更新畫面資訊、提示圖示與 3D 物件狀態
 function switchMarker(markerId, preserveLocked = true) {
   const marker = MARKERS_DB[markerId];
   if (!marker) return;
@@ -296,7 +300,7 @@ function switchMarker(markerId, preserveLocked = true) {
     if (markerId === 'street') {
       simBg.style.backgroundImage = 'url("images/Street Scenes in Sanxia.jpg")';
     } else if (markerId === 'pot') {
-      simBg.style.backgroundImage = 'url("assets_A/images/indigo_craft.jpg")';
+      simBg.style.backgroundImage = 'url("images/indigo_craft.jpg")';
     } else {
       simBg.style.backgroundImage = 'url("images/Studio Photos.jpg")';
     }
@@ -319,6 +323,7 @@ function switchMarker(markerId, preserveLocked = true) {
   if (window.playIndigoChime) window.playIndigoChime(587.33); // D5
 }
 
+// 高亮閃爍小染對白框以提醒使用者檢視導覽重點
 function highlightDialogueBox() {
   const box = document.getElementById('ar-dialog-box');
   if (box) {
@@ -329,6 +334,7 @@ function highlightDialogueBox() {
   }
 }
 
+// 觸發當前地標專屬互動功能（老街建築小知識 / 攪缸模擬器 / 工法解析）
 function triggerSpecialAction() {
   const markerId = AR_STATE.activeMarker;
   const dialogEl = document.getElementById('ar-dialog-text');
@@ -357,6 +363,7 @@ function triggerSpecialAction() {
 // ============================================================================
 // 5. 標記目標偵測觸發機制（Target Found / Lost 與彈出放大動畫）
 // ============================================================================
+// 標記目標偵測鎖定成功：切換 HUD 為綠色鎖定並平滑放大呈現 3D 小染
 function triggerTargetFound(targetName) {
   isTargetLocked = true;
   AR_STATE.isTracking = true;
@@ -400,9 +407,11 @@ function triggerTargetFound(targetName) {
   // 2. 3D 角色平滑彈出放大現身 (Scale 0 -> 1.0)
   if (avatarGroup) {
     avatarGroup.visible = true;
-    avatarCurrentScale = 0.05;
+    avatarCurrentScale = Math.max(avatarCurrentScale, 0.05);
     avatarTargetScale = 1.0;
+    if (loadedVRMModel) loadedVRMModel.visible = true;
   }
+  onWindowResize();
 
   // 3. 立即重設並啟動動作一（在身體前方揮手打招呼，持續 3.5 秒）
   if (typeof switchPose === 'function') {
@@ -416,6 +425,7 @@ function triggerTargetFound(targetName) {
   if (window.playIndigoChime) window.playIndigoChime(987.77);
 }
 
+// 標記目標移出或重置待機：HUD 恢復待機掃描框並平滑縮小隱藏 3D 模型
 function triggerTargetLost() {
   isTargetLocked = false;
   AR_STATE.isTracking = false;
@@ -463,6 +473,7 @@ function triggerTargetLost() {
 window.triggerTargetFound = triggerTargetFound;
 window.triggerTargetLost = triggerTargetLost;
 
+// 初始化電腦視覺手動模擬掃描、重置待機與對話框點擊切換互動
 function initComputerVisionTracking() {
   // 網頁初始載入狀態：完全處於待機模式，角色維持隱藏
   triggerTargetLost();
@@ -523,6 +534,7 @@ function initComputerVisionTracking() {
   }
 }
 
+// 重設電腦視覺追蹤瞄準框顯示目前對準之地標名稱
 function resetTrackingReticle(targetName) {
   const lockStatus = document.getElementById('ar-lock-status');
   if (lockStatus) {
@@ -536,6 +548,7 @@ function resetTrackingReticle(targetName) {
 let scene, camera, renderer, avatarGroup, vatGroup, fabricGroup, particleSystem;
 let liquidMesh = null;
 
+// 初始化 Three.js WebGL 場景、透視相機、燈光系統與 3D 模型群組
 function initThreeJSEngine() {
   const container = document.getElementById('ar-three-container');
   if (!container || typeof THREE === 'undefined') {
@@ -552,11 +565,17 @@ function initThreeJSEngine() {
   camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
   camera.position.set(0, 1.2, 3.8);
 
-  // 渲染器 (支援 Alpha 透明背景疊加在實景視訊上方)
+  // 渲染器 (支援 Alpha 透明背景疊加在實景視訊上方，並明確設定高於背景與掃描框之圖層層級)
   renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
+  renderer.domElement.style.position = 'absolute';
+  renderer.domElement.style.inset = '0';
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  renderer.domElement.style.zIndex = '15';
+  renderer.domElement.style.pointerEvents = 'none';
   container.appendChild(renderer.domElement);
 
   // 環境光與定向光（營造文化深藍藝術光澤）
@@ -589,19 +608,25 @@ function initThreeJSEngine() {
   build3DFabricBanner();
   buildIndigoParticleAura();
 
-  // 視窗縮放自適應
+  // 視窗與容器縮放自適應
   window.addEventListener('resize', onWindowResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => onWindowResize());
+    ro.observe(container);
+  }
 
   // 啟動渲染動畫循環
   AR_STATE.threeReady = true;
   animateThreeJS();
 }
 
+// 監聽視窗尺寸變化並即時更新 WebGL 相機比例與渲染解析度
 function onWindowResize() {
   const container = document.getElementById('ar-three-container');
   if (!container || !camera || !renderer) return;
   const width = container.clientWidth;
   const height = container.clientHeight;
+  if (width <= 0 || height <= 0) return;
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
@@ -818,9 +843,11 @@ function applyLoaded3DModel(gltf, filename) {
   // 4. 解析並快取人形骨架，消除 T-Pose
   cacheVRMBones(model);
 
-  // 5. 修復 VRM 材質雙面性與透明度裁切 (防止頭髮或衣服背面隱形)
+  // 5. 修復 VRM 材質雙面性、透明度裁切與關閉視錐體剔除 (防止骨骼旋轉後被誤剔除或隱形)
+  model.visible = true;
   model.traverse((child) => {
     if (child.isMesh) {
+      child.frustumCulled = false;
       child.castShadow = true;
       child.receiveShadow = true;
       if (child.material) {
@@ -839,7 +866,7 @@ function applyLoaded3DModel(gltf, filename) {
   avatarGroup.add(model);
   AR_STATE.modelLoaded = true;
 
-  // 預設尚未鎖定標記時隱藏模型 (Scale 0)
+  // 依目前鎖定狀態決定顯示或維持待機隱藏 (Scale 0)
   if (!isTargetLocked) {
     avatarGroup.visible = false;
     avatarGroup.scale.set(0, 0, 0);
@@ -847,18 +874,14 @@ function applyLoaded3DModel(gltf, filename) {
     avatarTargetScale = 0;
   } else {
     avatarGroup.visible = true;
-    avatarCurrentScale = 0.05;
+    avatarCurrentScale = Math.max(avatarCurrentScale, 0.05);
     avatarTargetScale = 1.0;
+    switchPose(currentPose || 'wave');
+    if (window.playIndigoChime) window.playIndigoChime(987.77);
   }
-
-  // 觸發小染歡迎動作與音效
-  const dialogEl = document.getElementById('ar-dialog-text');
-  if (dialogEl) {
-    dialogEl.textContent = '【3D 導覽員小染現身】嗨！我是小染！我的 3D 虛擬形象已就位！✨ 將鏡頭對準實體圖卡，我會為您詳細導覽三峽工藝喔！';
-  }
-  if (window.playIndigoChime) window.playIndigoChime(987.77);
 }
 
+// 修正 VRM 模型雙面材質與透明裁切屬性（避免角色服裝或頭髮穿透）
 function fixMaterial(mat) {
   mat.side = THREE.DoubleSide;
   mat.alphaTest = 0.4;
@@ -867,6 +890,7 @@ function fixMaterial(mat) {
   mat.needsUpdate = true;
 }
 
+// 建立 3D 角色腳底藍色符文光圈底座
 function buildRunePedestal() {
   const ringGeo = new THREE.RingGeometry(0.5, 0.8, 32);
   const ringMat = new THREE.MeshBasicMaterial({
@@ -909,6 +933,7 @@ function loadXiaoRan3DModel() {
   tryLoadCandidate(loader, candidatePaths, 0);
 }
 
+// 依序嘗試從多個備援路徑非同步載入並解析 VRM/GLB 模型
 function tryLoadCandidate(loader, paths, index) {
   if (index >= paths.length) {
     buildHolographicXiaoRan();
@@ -916,7 +941,7 @@ function tryLoadCandidate(loader, paths, index) {
   }
 
   const p = paths[index];
-  fetch(p)
+  fetch(encodeURI(p))
     .then(res => {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.arrayBuffer();
@@ -938,6 +963,7 @@ function tryLoadCandidate(loader, paths, index) {
     });
 }
 
+// 顯示右上角 AR 狀態浮動提示訊息（5 秒後自動淡出移除）
 function showARToast(msg, type = 'info') {
   const existing = document.getElementById('ar-status-toast');
   if (existing) existing.remove();
@@ -945,7 +971,7 @@ function showARToast(msg, type = 'info') {
   const toast = document.createElement('div');
   toast.id = 'ar-status-toast';
   const bg = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-brand-deep');
-  toast.className = `fixed top-20 right-6 ${bg} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-2xl z-50 animate-bounce flex items-center gap-2`;
+  toast.className = `fixed top-24 right-6 ${bg} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-2xl z-[1060] animate-bounce flex items-center gap-2`;
   toast.innerHTML = `<span>${msg}</span>`;
   document.body.appendChild(toast);
   setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
@@ -961,7 +987,7 @@ function buildHolographicXiaoRan() {
     undefined,
     () => {
       // fallback
-      textureLoader.load('assets_A/images/xiaoran_avatar.png');
+      textureLoader.load('images/xiaoran_avatar.jpg');
     }
   );
 
@@ -974,7 +1000,8 @@ function buildHolographicXiaoRan() {
     side: THREE.DoubleSide
   });
   const standMesh = new THREE.Mesh(standGeo, standMat);
-  standMesh.position.set(0.6, 0.35, 0);
+  standMesh.position.set(0.72, 0.15, 0);
+  standMesh.visible = true;
   avatarGroup.add(standMesh);
 
   // 2. 底部全像符文光圈底座 (Indigo Lotus Rune Pedestal)
@@ -1000,8 +1027,20 @@ function buildHolographicXiaoRan() {
   });
   const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
   innerRing.rotation.x = Math.PI / 2;
-  innerRing.position.set(0.6, -0.54, 0);
+  innerRing.position.set(0.72, -0.54, 0);
   avatarGroup.add(innerRing);
+
+  AR_STATE.modelLoaded = true;
+  if (!isTargetLocked) {
+    avatarGroup.visible = false;
+    avatarGroup.scale.set(0, 0, 0);
+    avatarCurrentScale = 0;
+    avatarTargetScale = 0;
+  } else {
+    avatarGroup.visible = true;
+    avatarCurrentScale = Math.max(avatarCurrentScale, 0.05);
+    avatarTargetScale = 1.0;
+  }
 }
 
 // 建立 3D 百年古陶缸 (Marker 2 專屬)
@@ -1115,10 +1154,16 @@ function animateThreeJS() {
 
   // 1. 3D 模型登場平滑彈出放大縮小動畫 (Scale Lerp 0 <-> 1.0)
   if (avatarGroup) {
+    if (isTargetLocked) {
+      avatarGroup.visible = true;
+      avatarTargetScale = 1.0;
+      if (loadedVRMModel) loadedVRMModel.visible = true;
+    }
+
     avatarCurrentScale = THREE.MathUtils.lerp(avatarCurrentScale, avatarTargetScale, 0.12);
     avatarGroup.scale.set(avatarCurrentScale, avatarCurrentScale, avatarCurrentScale);
 
-    if (avatarCurrentScale < 0.008 && avatarTargetScale === 0) {
+    if (!isTargetLocked && avatarCurrentScale < 0.008 && avatarTargetScale === 0) {
       avatarGroup.visible = false;
     }
 
@@ -1375,6 +1420,7 @@ function initSnapshotFeature() {
   });
 }
 
+// 繪製 1080x1440 AR 紀念明信片邊框印記並觸發圖片下載
 function finishAndDownloadPostcard(canvas) {
   const ctx = canvas.getContext('2d');
   const marker = MARKERS_DB[AR_STATE.activeMarker];
@@ -1417,6 +1463,7 @@ function finishAndDownloadPostcard(canvas) {
 let vatOxidationTimer = null;
 let vatBubbleTimer = null;
 
+// 綁定「攪缸氧化變色模擬器」彈窗開啟、重播與關閉事件
 function initVatSimulator() {
   const closeBtn = document.getElementById('btn-close-vat-sim');
   const finishBtn = document.getElementById('btn-finish-vat');
@@ -1434,6 +1481,7 @@ function initVatSimulator() {
   if (restartBtn) restartBtn.addEventListener('click', startVatOxidationAnimation);
 }
 
+// 開啟攪缸氧化變色模擬視窗並立即執行攪動與變色動畫
 function openVatSimulator() {
   const overlay = document.getElementById('vat-simulator-overlay');
   if (!overlay) return;
@@ -1448,6 +1496,7 @@ function openVatSimulator() {
   startVatOxidationAnimation();
 }
 
+// 關閉攪缸氧化變色模擬視窗並停止進行中的計時器
 function closeVatSimulator() {
   const overlay = document.getElementById('vat-simulator-overlay');
   if (!overlay) return;
@@ -1462,6 +1511,7 @@ function closeVatSimulator() {
   }, 500);
 }
 
+// 執行 3 階段染液氧化變色模擬動畫（黃綠白靛 -> 青綠過渡 -> 氧化湛藍）
 function startVatOxidationAnimation() {
   if (vatOxidationTimer) clearInterval(vatOxidationTimer);
   if (vatBubbleTimer) clearInterval(vatBubbleTimer);
@@ -1574,6 +1624,7 @@ function startVatOxidationAnimation() {
   }, step);
 }
 
+// 初始化按鈕點擊提示音效（Web Audio API）
 function initAudioInteractions() {
   // 點擊音效綁定
   document.querySelectorAll('button').forEach(btn => {
@@ -1583,6 +1634,7 @@ function initAudioInteractions() {
   });
 }
 
+// 初始化標記圖卡列印／下載預覽彈窗按鈕互動事件
 function initGuideModals() {
   const guideBtn = document.getElementById('btn-open-guide');
   const guideModal = document.getElementById('arGuideModal');

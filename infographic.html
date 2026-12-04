@@ -1,21 +1,13 @@
 ﻿<!doctype html>
 <html lang="zh-TW" class="scroll-smooth">
   <head>
+    <!-- ========== 網頁標頭設定與樣式載入 開始 ========== -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>一抹藍 染出傳統新潮流 — 三峽藍染 400 年：數位互動懶人包</title>
 
-    <!-- CSS FILES (與 index.html 相同) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap"
-      rel="stylesheet"
-    />
-
-    <link href="css/bootstrap.min.css" rel="stylesheet" />
-    <link href="css/bootstrap-icons.css" rel="stylesheet" />
-    <link href="css/templatemo-leadership-event.css" rel="stylesheet" />
+    <!-- 全站共用樣式表 -->
+    <link href="css/main.css" rel="stylesheet" />
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -47,7 +39,7 @@
     </script>
 
     <!-- 全站統整視覺樣式表 -->
-    <link rel="stylesheet" href="assets_A/css/A_style.css" />
+    <link rel="stylesheet" href="css/subpages.css" />
 
     <style>
       /* 染缸分層互動微光樣式 */
@@ -63,13 +55,14 @@
         z-index: 20;
       }
     </style>
+      <!-- ========== 網頁標頭設定與樣式載入 結束 ========== -->
   </head>
 
   <body
     id="top"
     class="text-brand-dark selection:bg-brand-lavender selection:text-brand-dark relative min-h-screen"
   >
-    <!-- 頁首導覽列 (與 index.html 完全相同) -->
+    <!-- ========== 頂部固定導覽列 開始 ========== -->
     <nav class="navbar navbar-expand-lg">
       <div class="container">
         <button
@@ -123,6 +116,7 @@
         </div>
       </div>
     </nav>
+    <!-- ========== 頂部固定導覽列 結束 ========== -->
 
     <main id="section_1" class="pt-10 sm:pt-14 pb-20 px-4 sm:px-8">
       <div class="max-w-5xl mx-auto space-y-20">
@@ -347,7 +341,7 @@
               >
                 <!-- TODO: 替換為木藍植物特徵圖 (建議尺寸: 1000x500) -->
                 <img
-                  src="assets_A/images/plant_mulan.jpg"
+                  src="images/plant_mulan.jpg"
                   onerror="
                     this.onerror = null;
                     this.src =
@@ -372,7 +366,7 @@
                 <div class="w-[1000px] max-w-none h-full relative">
                   <!-- TODO: 替換為馬藍植物特徵圖 (建議尺寸: 1000x500) -->
                   <img
-                    src="assets_A/images/plant_maran.jpg"
+                    src="images/plant_maran.jpg"
                     onerror="
                       this.onerror = null;
                       this.src =
@@ -641,7 +635,7 @@
               >
                 <!-- TODO: 替換為扎染同心圓實物照片 (建議尺寸: 600x400) -->
                 <img
-                  src="assets_A/images/tech_tie_dye.jpg"
+                  src="images/tech_tie_dye.jpg"
                   onerror="
                     this.onerror = null;
                     this.src =
@@ -674,7 +668,7 @@
               >
                 <!-- TODO: 替換為夾染對稱幾何實物照片 (建議尺寸: 600x400) -->
                 <img
-                  src="assets_A/images/tech_clamp_dye.jpg"
+                  src="images/tech_clamp_dye.jpg"
                   onerror="
                     this.onerror = null;
                     this.src =
@@ -707,7 +701,7 @@
               >
                 <!-- TODO: 替換為縫染細膩花草實物照片 (建議尺寸: 600x400) -->
                 <img
-                  src="assets_A/images/tech_stitch_dye.jpg"
+                  src="images/tech_stitch_dye.jpg"
                   onerror="
                     this.onerror = null;
                     this.src =
@@ -740,7 +734,7 @@
               >
                 <!-- TODO: 替換為段染層次漸變實物照片 (建議尺寸: 600x400) -->
                 <img
-                  src="assets_A/images/tech_gradation_dye.jpg"
+                  src="images/tech_gradation_dye.jpg"
                   onerror="
                     this.onerror = null;
                     this.src =
@@ -773,7 +767,7 @@
               >
                 <!-- TODO: 替換為拔染精細圖文實物照片 (建議尺寸: 600x400) -->
                 <img
-                  src="assets_A/images/tech_discharge_dye.jpg"
+                  src="images/tech_discharge_dye.jpg"
                   onerror="
                     this.onerror = null;
                     this.src =
@@ -819,13 +813,12 @@
             </a>
           </div>
         </section>
+        <!-- ========== 區段 6：底部心理測驗行動呼籲區段 結束 ========== -->
       </div>
     </main>
 
-    <!-- ==========================================================================
-       全站頁尾 (Footer - 與 index.html 完全相同)
-       ========================================================================== -->
-    <footer class="site-footer" style="background-color: #254A64">
+    <!-- ========== 全站頁尾與版權宣告 開始 ========== -->
+    <footer class="site-footer" style="background-color: var(--color-indigo-navy, #055c9d)">
       <div class="container">
         <div class="row align-items-center">
           <div class="col-lg-12 col-12 border-bottom pb-5 mb-5">
@@ -838,13 +831,7 @@
                 >
               </a>
 
-              <!-- <ul class="social-icon ms-auto">
-                <li><a href="#" class="social-icon-link bi-facebook"></a></li>
-                <li><a href="#" class="social-icon-link bi-instagram"></a></li>
-                <li><a href="#" class="social-icon-link bi-whatsapp"></a></li>
-                <li><a href="#" class="social-icon-link bi-youtube"></a></li>
-              </ul> -->
-            </div>
+              </div>
           </div>
 
           <div class="col-lg-7 col-12">
@@ -872,25 +859,17 @@
           <div class="col-lg-5 col-12 ms-lg-auto">
             <div class="copyright-text-wrap d-flex align-items-center">
               <p class="copyright-text ms-lg-auto me-4 mb-0">
-                版權所有 © 中壢高商專題小組 <br />保留所有解釋權利。
-                <br /><br />網頁設計者:
-                <a
-                  title="CSS Templates"
-                  rel="sponsored"
-                  href="https://templatemo.com"
-                  target="_blank"
-                  >TemplateMo</a
-                >／製作者：中壢高商專題小組
+                © 2026 一抹藍・染出傳統新潮流｜三峽藍染文化數位推廣專題
+                <br />中壢高商專題小組製作・保留所有權利
+                <!-- 預留組員姓名位置：如需公開展示組員名單，可於此處補充姓名 -->
               </p>
-              <a
-                href="#section_1"
-                class="bi-arrow-up arrow-icon custom-link"
-              ></a>
+              <a href="#section_1" class="arrow-icon custom-link" aria-label="回到頁面頂部"><svg class="inline-svg-icon" width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5"/></svg></a>
             </div>
           </div>
         </div>
       </div>
     </footer>
+    <!-- ========== 全站頁尾與版權宣告 結束 ========== -->
 
     <!-- 資料來源彈出式視窗 -->
     <dialog
@@ -1631,7 +1610,7 @@
       >
         <!-- TODO: 替換為小染頭像去背檔 (建議尺寸: 200x200) -->
         <img
-          src="assets_A/images/xiaoran_avatar.jpg"
+          src="images/xiaoran_avatar.jpg"
           onerror="
             this.onerror = null;
             this.src = 'https://placehold.co/200x200/9564ff/ffffff?text=小染';
@@ -1646,13 +1625,10 @@
     </aside>
 
     <!-- JAVASCRIPT FILES (與 index.html 相同) -->
-    <script src="js/jquery.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-    <script src="js/jquery.sticky.js"></script>
     <script src="js/custom.js"></script>
 
     <!-- 全站共用與頁面專屬 JavaScript 腳本 -->
-    <script src="assets_A/js/A_common.js"></script>
-    <script src="assets_A/js/A_infographic.js"></script>
+    <script src="js/A_common.js"></script>
+    <script src="js/A_infographic.js"></script>
   </body>
 </html>

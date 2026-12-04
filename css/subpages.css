@@ -1,22 +1,33 @@
 /* ==========================================================================
-   三峽藍染 400 年：以原創 IP 與數位內容推廣傳統工藝
-   全站核心視覺與設計系統 (Design System & Color System)
+   一抹藍・染出傳統新潮流｜三峽藍染文化數位推廣專題
+   子網頁專屬互動與排版樣式表 (css/subpages.css)
+   適用頁面：ar.html（AR實境導覽）、infographic.html（互動懶人包）、quiz.html（心理測驗）
+   --------------------------------------------------------------------------
+   目錄 (Table of Contents)
+   1. 全站核心色彩變數與系統內建字型堆疊 (:root & Global Base)
+   2. 頂部置頂導覽列與手機版漢堡選單 (Navbar & Mobile Collapse)
+   3. 全站頁尾與返回頂部按鈕 (Footer & Back-to-Top)
+   4. 玻璃擬態卡片、品牌純色按鈕與圖片佔位框 (Glass Cards & Buttons)
+   5. 水墨背景動態與懸浮小染小幫手 (Animations & Floating Xiao Ran Widget)
+   6. 標籤徽章與資料來源彈出視窗 (Badges & Source Modal)
+   7. RWD 響應式調整 (Responsive Media Queries)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
-
+/* --------------------------------------------------------------------------
+   1. 全站核心色彩變數與系統內建字型堆疊 (:root & Global Base)
+   -------------------------------------------------------------------------- */
 :root {
   /* 品牌五大核心純色色彩系統 */
-  --color-cream-white: #F7F1E7;    /* 奶油白 50% 全站主要背景 */
-  --color-indigo-navy: #055c9d;    /* 植物靛藍 25% 主要品牌色 */
-  --color-plant-green: #7a9a76;    /* 草木綠 12% 天然原料與次要品牌色 */
-  --color-cloth-natural: #D5BDA0;  /* 染布原色 8% 卡片、插圖、區塊裝飾 */
+  --color-cream-white: #F7F1E7;    /* 奶油白 50%：全站主要背景 */
+  --color-indigo-navy: #055c9d;    /* 植物靛藍 25%：主要品牌色 */
+  --color-plant-green: #7a9a76;    /* 草木綠 12%：天然植物與次要品牌色 */
+  --color-cloth-natural: #D5BDA0;  /* 染布原色 8%：卡片、插圖、區塊裝飾 */
   --color-dirt-path: #bda07b;      /* S型泥土小路專用色（避免與卡片裝飾撞色） */
-  --color-terracotta: #C77E63;     /* 陶土橘 5% 重點按鈕、活動標籤、小面積強調 */
-  --color-dark-text: #1E2D3B;      /* 深靛灰 內文主要深色文字 */
-  --color-text-muted: #52606D;     /* 次要灰 */
+  --color-terracotta: #C77E63;     /* 陶土橘 5%：重點按鈕、活動標籤、小面積強調 */
+  --color-dark-text: #1E2D3B;      /* 深靛灰：內文主要深色文字 */
+  --color-text-muted: #52606D;     /* 次要文字灰 */
 
-  /* 舊變數相容重設（全面純色化） */
+  /* 語意化功能變數對應（全面純色化） */
   --primary-purple-blue: var(--color-indigo-navy);
   --deep-blue-accent: var(--color-indigo-navy);
   --soft-lavender: var(--color-cloth-natural);
@@ -26,11 +37,11 @@
   --dark-text: var(--color-dark-text);
   --body-text: var(--color-dark-text);
   --body-accent: var(--color-indigo-navy);
-  
-  /* 全站字型定義 */
-  --body-font-family: 'DM Sans', "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --font-heading: 'DM Sans', "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --font-body: 'DM Sans', "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+  /* 系統內建無襯線字型堆疊（零外部字型依賴） */
+  --body-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  --font-heading: var(--body-font-family);
+  --font-body: var(--body-font-family);
 
   /* 頁首導覽列與頁尾色彩主題 */
   --navbar-bg-color: var(--color-indigo-navy);
@@ -48,10 +59,10 @@
 /* 全站基礎設定 */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 80px;
   font-family: var(--body-font-family);
   background-color: var(--bg-page-base);
   color: var(--dark-text);
-  overflow-x: hidden;
 }
 
 section[id] {
@@ -60,36 +71,45 @@ section[id] {
 
 body {
   background-color: var(--color-cream-white);
-  background: var(--color-cream-white);
   min-height: 100vh;
   position: relative;
   font-family: var(--body-font-family);
   color: var(--dark-text);
   line-height: 1.65;
   margin: 0;
-  padding: 0;
+  padding: 76px 0 0 0;
 }
 
-/* 全站標題字型與 index.html 統一 */
+/* 全站標題與內文字型統一 */
 h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   font-family: var(--body-font-family);
 }
 
-/* ==========================================================================
-   全站共用頁首導覽列與頁尾樣式 (完全對齊 index.html)
-   ========================================================================== */
-.sticky-wrapper {
-  background: var(--color-indigo-navy);
+/* 標題強調純色文字規範 */
+.titleA,
+.hero .titleA {
+  color: var(--color-indigo-navy, #055c9d) !important;
+  text-decoration: none;
+  font-weight: 700;
 }
 
+/* --------------------------------------------------------------------------
+   2. 頂部固定導覽列與手機版漢堡選單 (Fixed Navbar & Mobile Collapse)
+   -------------------------------------------------------------------------- */
 .navbar {
-  background: var(--color-indigo-navy);
-  z-index: 99;
-  right: 0;
+  position: fixed;
+  top: 0;
   left: 0;
+  width: 100%;
+  background: var(--color-indigo-navy);
+  z-index: 1050;
   transition: all 0.3s;
   padding-top: 15px;
   padding-bottom: 15px;
+}
+
+.navbar.is-scrolled {
+  box-shadow: 0 6px 20px rgba(30, 45, 59, 0.18);
 }
 
 .navbar .container,
@@ -119,7 +139,6 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
 }
 
 .brand-logo {
-  font-size: 38px;
   width: auto;
   height: 42px;
   max-height: 42px;
@@ -180,9 +199,8 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   position: relative;
 }
 
-.navbar-toggler .navbar-toggler-icon:before,
-.navbar-toggler .navbar-toggler-icon:after {
-  transition: top 300ms 350ms ease, -webkit-transform 300ms 50ms ease;
+.navbar-toggler .navbar-toggler-icon::before,
+.navbar-toggler .navbar-toggler-icon::after {
   transition: top 300ms 350ms ease, transform 300ms 50ms ease;
   position: absolute;
   right: 0;
@@ -205,17 +223,21 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   background: transparent;
 }
 
-.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon:before {
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::before,
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::after {
+  transition: top 300ms 50ms ease, transform 300ms 350ms ease;
   top: 0;
+}
+
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::before {
   transform: rotate(45deg);
 }
 
-.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon:after {
-  top: 0;
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon::after {
   transform: rotate(-45deg);
 }
 
-/* 確保 Bootstrap collapse 在 Tailwind 下正常運作 */
+/* 確保導覽列摺疊在 Tailwind 環境下與原生 JS .show 切換正常運作 */
 .navbar-collapse.collapse {
   visibility: visible !important;
 }
@@ -231,7 +253,9 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   }
 }
 
-/* 頁尾樣式 (完全對齊 index.html) */
+/* --------------------------------------------------------------------------
+   3. 全站頁尾與返回頂部按鈕 (Footer & Back-to-Top)
+   -------------------------------------------------------------------------- */
 .site-footer {
   padding-top: 100px;
   padding-bottom: 100px;
@@ -244,43 +268,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
 }
 
 .site-footer .border-bottom {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
-}
-
-.site-footer .social-icon {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.site-footer .social-icon li {
-  list-style: none;
-  display: inline-block;
-}
-
-.site-footer .social-icon-link {
-  background: #ffffff;
-  border-radius: 100px;
-  font-size: 22px;
-  color: #000000;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 2px;
-  width: 50px;
-  height: 50px;
-  line-height: 50px;
-  text-align: center;
-  text-decoration: none;
-  transition: all 0.3s;
-}
-
-.site-footer .social-icon-link:hover {
-  background: var(--color-terracotta, #C77E63);
-  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
 .site-footer .footer-menu {
@@ -306,7 +294,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   background: none;
   border: none;
   padding: 0;
-  color: #717275;
+  color: #EAE5DE;
   text-decoration: none;
   cursor: pointer;
   font-family: inherit;
@@ -322,14 +310,14 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
 
 .site-footer .copyright-text {
   font-size: 16px;
-  color: #717275;
+  color: #EAE5DE;
   line-height: 1.6;
 }
 
 .site-footer .arrow-icon {
-  background: #f0f8ff;
+  background: #F7F1E7;
   border-radius: 100px;
-  color: #000000;
+  color: var(--color-indigo-navy);
   font-size: 24px;
   width: 50px;
   height: 50px;
@@ -349,7 +337,9 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   color: #ffffff;
 }
 
-/* 玻璃擬態卡片 (Glassmorphism Cards) */
+/* --------------------------------------------------------------------------
+   4. 玻璃擬態卡片、品牌純色按鈕與圖片佔位框 (Glass Cards & Buttons)
+   -------------------------------------------------------------------------- */
 .glass-card {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(14px);
@@ -366,7 +356,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   box-shadow: 0 16px 36px -8px rgba(37, 74, 100, 0.15);
 }
 
-/* 品牌按鈕規範 - 純色無漸層 */
+/* 品牌主要/次要按鈕規範 - 純色無漸層 */
 .btn-primary {
   background: var(--color-indigo-navy);
   color: #ffffff;
@@ -377,7 +367,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 14px 0 rgba(37, 74, 100, 0.25);
+  box-shadow: 0 4px 14px 0 rgba(5, 92, 157, 0.25);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   text-decoration: none;
   border: none;
@@ -406,7 +396,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 2px 8px rgba(102, 139, 131, 0.15);
+  box-shadow: 0 2px 8px rgba(122, 154, 118, 0.15);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   text-decoration: none;
   cursor: pointer;
@@ -436,7 +426,9 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   border-color: var(--color-indigo-navy);
 }
 
-/* 水墨暈染裝飾背景 */
+/* --------------------------------------------------------------------------
+   5. 水墨背景動態與懸浮小染小幫手 (Animations & Floating Xiao Ran Widget)
+   -------------------------------------------------------------------------- */
 .ink-blob {
   position: absolute;
   border-radius: 50%;
@@ -479,7 +471,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   border-radius: 50%;
   background: var(--color-indigo-navy);
   border: 3px solid var(--color-cream-white);
-  box-shadow: 0 10px 25px -3px rgba(37, 74, 100, 0.35);
+  box-shadow: 0 10px 25px -3px rgba(5, 92, 157, 0.35);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -513,7 +505,9 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   pointer-events: none;
 }
 
-/* 標籤小標記 Badge */
+/* --------------------------------------------------------------------------
+   6. 標籤徽章與資料來源彈出視窗 (Badges & Source Modal)
+   -------------------------------------------------------------------------- */
 .tag-badge {
   display: inline-flex;
   align-items: center;
@@ -521,30 +515,11 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: rgba(102, 139, 131, 0.15);
+  background: rgba(122, 154, 118, 0.15);
   color: var(--deep-blue-accent);
   border: 1px solid var(--color-cloth-natural, #D5BDA0);
 }
 
-/* 響應式微調 */
-@media (max-width: 768px) {
-  #xiaoran-floating-widget {
-    bottom: 16px;
-    right: 16px;
-  }
-  .widget-avatar-btn {
-    width: 54px;
-    height: 54px;
-  }
-  .widget-dialog-bubble {
-    max-width: 260px;
-    font-size: 0.875rem;
-  }
-}
-
-/* ==========================================================================
-   資料來源與參考文獻彈出視窗樣式 (sourceModal)
-   ========================================================================== */
 #sourceModal::backdrop {
   background-color: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
@@ -566,28 +541,20 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   background: #94a3b8;
 }
 
-/* ==========================================================================
-   小染形象IP區塊與角色的誕生與應用區塊 - 移除水平框線
-   ========================================================================== */
-#section_2 .avatar-group,
-.about .avatar-group {
-  border: none !important;
-  border-top: none !important;
-}
-
-#section_4 .row.border-bottom,
-#section_4 .border-bottom,
-.schedule .row.border-bottom,
-.schedule .border-bottom {
-  border: none !important;
-  border-bottom: none !important;
-}
-
-
-/* 標題純色規範 */
-.titleA,
-.hero .titleA {
-  color: var(--color-indigo-navy, #055c9d) !important;
-  text-decoration: none;
-  font-weight: 700;
+/* --------------------------------------------------------------------------
+   7. RWD 響應式調整 (Responsive Media Queries)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  #xiaoran-floating-widget {
+    bottom: 16px;
+    right: 16px;
+  }
+  .widget-avatar-btn {
+    width: 54px;
+    height: 54px;
+  }
+  .widget-dialog-bubble {
+    max-width: 260px;
+    font-size: 0.875rem;
+  }
 }
