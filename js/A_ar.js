@@ -44,6 +44,8 @@ const MARKERS_DB = {
     name: '三峽民權老街牌樓與紅磚拱廊',
     tag: '百年歷史風華 · 建築巡禮',
     mindTarget: './AR素材/ar_marker_street.mind',
+    mindTargetIndex: 2,          // 目前 .mind 檔內含三組目標 [0:工坊, 1:染缸, 2:老街]；若替換為單圖 .mind 會自動降回 0
+    expectedWidth: 1542,
     file: './AR素材/ar_marker_street.jpg',
     fallbackFile: 'images/ar/marker_street.jpg',
     desc: '清代三峽染業極盛時期，民權街上匯聚數十家染坊，立面山牆至今仍完好保留著「染」、「布」等精美商號刻字泥塑，是全台保存最完整的商業染坊老街！',
@@ -61,6 +63,8 @@ const MARKERS_DB = {
     name: '傳統古染坊石槽與染缸遺跡',
     tag: '發酵生化魔法 · 綠色工藝',
     mindTarget: './AR素材/ar_marker_pot.mind',
+    mindTargetIndex: 1,          // 目前 .mind 檔內索引 1 為染缸圖卡；若替換為單圖 .mind 會自動降回 0
+    expectedWidth: 1108,
     file: './AR素材/ar_marker_pot.jpg',
     fallbackFile: 'images/ar/marker_pot.jpg',
     desc: '沈睡於老街巷弄地底下的百年陶缸與沉澱石槽，是見證北台灣天然發酵染色的活古蹟！透過微生物還原與空氣氧化，成就獨一無二的湛藍魔法。',
@@ -78,6 +82,8 @@ const MARKERS_DB = {
     name: '三峽染工坊（三角湧文化基地）',
     tag: '工藝傳承復育 · 手作體驗',
     mindTarget: './AR素材/ar_marker_workshop.mind',
+    mindTargetIndex: 0,          // 目前 .mind 檔內索引 0 為三峽染工坊圖卡
+    expectedWidth: 3000,
     file: './AR素材/ar_marker_workshop.jpg',
     fallbackFile: 'images/ar/marker_workshop.jpg',
     desc: '三峽在地藍染復育的心臟！由三角湧文化協進會推動，結合在地匠人與現代青年設計，提供扎染、夾染、型染等生活織品體驗與文創展售。',
@@ -94,6 +100,8 @@ const MARKERS_DB = {
 
 // 全域引擎參考
 let mindarThreeInstance = null;
+let activeAnchor = null;
+let mindarSessionToken = 0;
 let standbyRenderer = null;
 let standbyScene = null;
 let standbyCamera = null;
@@ -706,6 +714,40 @@ function applyMindARLayerOrder(instance) {
   }
 }
 
+function resolveTargetIndexForMarker(marker, dimensions) {
+  if (!Array.isArray(dimensions) || dimensions.length <= 1) {
+    return 0;
+  }
+  if (typeof marker.expectedWidth === 'number') {
+    let bestIdx = 0;
+    let bestDiff = Infinity;
+    dimensions.forEach((dim, idx) => {
+      const w = Array.isArray(dim) ? dim[0] : 0;
+      const diff = Math.abs(w - marker.expectedWidth);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }
+  const fallbackIdx = Number.isInteger(marker.mindTargetIndex) ? marker.mindTargetIndex : 0;
+  return fallbackIdx < dimensions.length ? fallbackIdx : 0;
+}
+
+function bindMindARAnchor(instance, marker, targetIndex, sessionToken) {
+  const anchor = instance.addAnchor(targetIndex);
+  anchor.onTargetFound = () => {
+    if (sessionToken !== mindarSessionToken || AR_STATE.activeMarker !== marker.id) return;
+    handleTargetFound(MARKERS_DB[marker.id]);
+  };
+  anchor.onTargetLost = () => {
+    if (sessionToken !== mindarSessionToken || AR_STATE.activeMarker !== marker.id) return;
+    handleTargetLost(MARKERS_DB[marker.id]);
+  };
+  return anchor;
+}
+
 async function startMindAR(markerId) {
   const marker = MARKERS_DB[markerId];
   const container = document.getElementById('ar-three-container');
@@ -713,7 +755,10 @@ async function startMindAR(markerId) {
   const standbyOverlay = document.getElementById('ar-standby-overlay');
   const statusText = document.getElementById('ar-status-text');
 
-  if (!marker || !container || AR_STATE.isCameraStarting) return;
+  if (!marker || !container) return;
+
+  // 遞增會話編號，讓任何尚未完成的上一段非同步啟動自動失效並自我銷毀
+  const sessionToken = ++mindarSessionToken;
   AR_STATE.isCameraStarting = true;
 
   if (toggleBtn) {
@@ -724,43 +769,63 @@ async function startMindAR(markerId) {
     statusText.textContent = `📷 實景 AR 辨識模式（載入 ${marker.id} 特徵檔）`;
   }
 
+  let localInstance = null;
+  let localController = null;
+
   try {
     await stopMindAR({ keepOverlayHidden: true });
     disposeStandbyEnvironment();
     container.innerHTML = '';
 
-    mindarThreeInstance = new MindARThree({
+    if (sessionToken !== mindarSessionToken) return;
+
+    console.log(`[MindAR Init] 正在載入特徵檔: ${marker.mindTarget}（目標地標：${marker.id}，預設錨點索引：${marker.mindTargetIndex ?? 0}）`);
+
+    localInstance = new MindARThree({
       container,
       imageTargetSrc: marker.mindTarget,
       uiLoading: 'no',
       uiScanning: 'no',
       uiError: 'no'
     });
+    mindarThreeInstance = localInstance;
 
-    const { renderer, scene, camera } = mindarThreeInstance;
+    const { renderer, scene, camera } = localInstance;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
 
-    // 註冊當前 .mind 的第 0 號特徵圖卡事件
-    const anchor = mindarThreeInstance.addAnchor(0);
-    anchor.onTargetFound = () => {
-      handleTargetFound(MARKERS_DB[AR_STATE.activeMarker]);
-    };
-    anchor.onTargetLost = () => {
-      handleTargetLost(MARKERS_DB[AR_STATE.activeMarker]);
-    };
+    // 先綁定對應圖卡的預期錨點索引（並於 start() 解析完成後動態對照 dimensions 數量）
+    const initialTargetIndex = Number.isInteger(marker.mindTargetIndex) ? marker.mindTargetIndex : 0;
+    activeAnchor = bindMindARAnchor(localInstance, marker, initialTargetIndex, sessionToken);
 
     // 載入小染 ./AR素材/IP.vrm 進入此實景場景（初始保持 hidden）
-    activeXiaoRanController = createXiaoRanController(scene, camera);
+    localController = createXiaoRanController(scene, camera);
+    activeXiaoRanController = localController;
 
     // 若之前切換過前/後鏡頭且為前置鏡，先設定標記
     if (AR_STATE.facingMode === 'user') {
-      mindarThreeInstance.shouldFaceUser = true;
+      localInstance.shouldFaceUser = true;
     }
 
-    await mindarThreeInstance.start();
-    applyMindARLayerOrder(mindarThreeInstance);
+    await localInstance.start();
+
+    // 若等待相機或下載 .mind 期間使用者又切換了別張卡片，立即徹底銷毀此過時實例
+    if (sessionToken !== mindarSessionToken) {
+      await disposeMindARInstanceObjects(localInstance, localController, container);
+      return;
+    }
+
+    // 依據實際編譯的 .mind 目標維度驗證索引（兼容單圖 .mind 與多圖合輯 .mind）
+    const dims = localInstance.controller?.markerDimensions;
+    const resolvedIndex = resolveTargetIndexForMarker(marker, dims);
+    if (resolvedIndex !== activeAnchor.targetIndex) {
+      localInstance.anchors.length = 0;
+      activeAnchor = bindMindARAnchor(localInstance, marker, resolvedIndex, sessionToken);
+    }
+    console.log(`[MindAR Init] 特徵檔已就緒: ${marker.mindTarget}（目標數：${dims?.length || 1}，實際綁定索引：${activeAnchor.targetIndex}）`);
+
+    applyMindARLayerOrder(localInstance);
 
     AR_STATE.isCameraActive = true;
     AR_STATE.isTargetPresent = false;
@@ -786,6 +851,10 @@ async function startMindAR(markerId) {
 
     if (window.playIndigoChime) window.playIndigoChime(523.25);
   } catch (err) {
+    if (sessionToken !== mindarSessionToken) {
+      await disposeMindARInstanceObjects(localInstance, localController, container);
+      return;
+    }
     console.error('[MindAR] 啟動實景相機或載入特徵檔失敗：', err);
     await stopMindAR();
     initStandbyThreeEnvironment();
@@ -798,8 +867,61 @@ async function startMindAR(markerId) {
     }
     updateCameraButtonAndBadge('error');
   } finally {
-    AR_STATE.isCameraStarting = false;
-    if (toggleBtn) toggleBtn.disabled = false;
+    if (sessionToken === mindarSessionToken) {
+      AR_STATE.isCameraStarting = false;
+      if (toggleBtn) toggleBtn.disabled = false;
+    }
+  }
+}
+
+async function disposeMindARInstanceObjects(instance, controller, container) {
+  if (instance) {
+    try {
+      instance.renderer?.setAnimationLoop(null);
+    } catch (_) {}
+
+    try {
+      if (instance.controller) {
+        await Promise.resolve(instance.stop());
+      }
+    } catch (err) {
+      console.warn('[MindAR] 停止追蹤器時安全略過非完整狀態：', err.message || err);
+    }
+
+    // 明確釋放追蹤執行緒 Worker 與底層偵測器資源，防止舊標記於背景殘留觸發
+    try {
+      instance.controller?.dispose?.();
+      instance.controller?.worker?.terminate?.();
+    } catch (_) {}
+
+    // 明確釋放所有 MediaStream 影像軌道與 DOM 元素
+    try {
+      const videoEl = instance.video;
+      if (videoEl && videoEl.srcObject) {
+        videoEl.srcObject.getTracks().forEach((track) => track.stop());
+        videoEl.srcObject = null;
+      }
+      videoEl?.remove();
+    } catch (_) {}
+
+    try {
+      if (Array.isArray(instance.anchors)) {
+        instance.anchors.length = 0;
+      }
+      instance.renderer?.dispose();
+      instance.renderer?.domElement?.remove();
+      instance.cssRenderer?.domElement?.remove();
+    } catch (_) {}
+  }
+
+  if (controller) {
+    try {
+      controller.dispose();
+    } catch (_) {}
+  }
+
+  if (container) {
+    container.innerHTML = '';
   }
 }
 
@@ -808,45 +930,17 @@ async function stopMindAR(options = {}) {
   isCleaningMindAR = true;
 
   try {
-    if (mindarThreeInstance) {
-      try {
-        mindarThreeInstance.renderer?.setAnimationLoop(null);
-      } catch (_) {}
+    const container = document.getElementById('ar-three-container');
+    const oldInstance = mindarThreeInstance;
+    const oldController = AR_STATE.isCameraActive ? activeXiaoRanController : null;
 
-      try {
-        if (mindarThreeInstance.controller) {
-          mindarThreeInstance.stop();
-        }
-      } catch (err) {
-        console.warn('[MindAR] 停止追蹤器時安全略過非完整狀態：', err.message || err);
-      }
-
-      // 明確釋放所有 MediaStream 影像軌道與 DOM 元素
-      try {
-        const videoEl = mindarThreeInstance.video;
-        if (videoEl && videoEl.srcObject) {
-          videoEl.srcObject.getTracks().forEach((track) => track.stop());
-          videoEl.srcObject = null;
-        }
-        videoEl?.remove();
-      } catch (_) {}
-
-      try {
-        mindarThreeInstance.renderer?.dispose();
-        mindarThreeInstance.renderer?.domElement?.remove();
-        mindarThreeInstance.cssRenderer?.domElement?.remove();
-      } catch (_) {}
-
-      mindarThreeInstance = null;
-    }
-
-    if (activeXiaoRanController && AR_STATE.isCameraActive) {
-      activeXiaoRanController.dispose();
+    activeAnchor = null;
+    mindarThreeInstance = null;
+    if (oldController) {
       activeXiaoRanController = null;
     }
 
-    const container = document.getElementById('ar-three-container');
-    if (container) container.innerHTML = '';
+    await disposeMindARInstanceObjects(oldInstance, oldController, container);
 
     AR_STATE.isCameraActive = false;
     AR_STATE.isTargetPresent = false;
@@ -875,12 +969,15 @@ function disposeAllEngines() {
     try {
       mindarThreeInstance.renderer?.setAnimationLoop(null);
       if (mindarThreeInstance.controller) mindarThreeInstance.stop();
+      mindarThreeInstance.controller?.dispose?.();
+      mindarThreeInstance.controller?.worker?.terminate?.();
       const videoEl = mindarThreeInstance.video;
       if (videoEl?.srcObject) {
         videoEl.srcObject.getTracks().forEach((track) => track.stop());
       }
       mindarThreeInstance.renderer?.dispose();
     } catch (_) {}
+    activeAnchor = null;
     mindarThreeInstance = null;
   }
 }
@@ -1156,7 +1253,7 @@ async function switchMarker(markerId, options = { keepCameraState: true }) {
   const marker = MARKERS_DB[markerId];
   if (!marker) return;
 
-  const shouldRestartCamera = Boolean(options.keepCameraState && AR_STATE.isCameraActive);
+  const shouldRestartCamera = Boolean(options.keepCameraState && (AR_STATE.isCameraActive || AR_STATE.isCameraStarting));
 
   AR_STATE.activeMarker = markerId;
   AR_STATE.isTargetPresent = false;
@@ -1563,6 +1660,14 @@ function initGuideModals() {
 window.__AR_INSPECT__ = {
   getState: () => ({ ...AR_STATE }),
   getActiveMarkerConfig: () => MARKERS_DB[AR_STATE.activeMarker],
+  getMindARBindingInfo: () => ({
+    imageTargetSrc: mindarThreeInstance?.imageTargetSrc || null,
+    anchorTargetIndex: activeAnchor ? activeAnchor.targetIndex : null,
+    anchorCount: mindarThreeInstance?.anchors?.length || 0,
+    markerDimensions: mindarThreeInstance?.controller?.markerDimensions || null,
+    videoCount: document.querySelectorAll('#ar-three-container video').length,
+    canvasCount: document.querySelectorAll('#ar-three-container canvas').length
+  }),
   getControllerDebug: () => activeXiaoRanController?.getDebugInfo?.() || null,
   simulateTargetFoundForTest: () => handleTargetFound(MARKERS_DB[AR_STATE.activeMarker]),
   simulateTargetLostForTest: () => handleTargetLost(MARKERS_DB[AR_STATE.activeMarker])
