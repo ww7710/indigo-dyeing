@@ -246,19 +246,17 @@ function createXiaoRanController(targetScene, targetCamera) {
 
       mixer = new THREE.AnimationMixer(vrm.scene);
       mixer.addEventListener('finished', (event) => {
-        if (isDisposed) return;
-        if (event.action === vrmaActions.greeting && activePoseMode === 'greeting') {
-          playAction('pointing');
-        } else if (
-          event.action === vrmaActions.welcome &&
-          activePoseMode === 'welcome' &&
-          !vatAnim.loopingWelcome
-        ) {
-          playAction('pointing');
+        if (isDisposed || !AR_STATE.isTracking || transitionTriggeredForToken === activeTransitionToken) return;
+        if (event.action === vrmaActions[activePoseMode]) {
+          const nextPose = getNextAlternatingPose(activePoseMode);
+          if (nextPose) {
+            transitionTriggeredForToken = activeTransitionToken;
+            playAction(nextPose);
+          }
         }
       });
 
-      // 平行嘗試預載入所有 .vrma 動畫，並輸出軌道數與時長供檢核
+      // 平行嘗試預載入所有 .vrma 動畫，並輸出狀態、軌道數與時長供檢核
       await loadVRMAClipsSafely();
       if (isDisposed || !vrm) return;
 
@@ -268,7 +266,9 @@ function createXiaoRanController(targetScene, targetCamera) {
       } else {
         applyProceduralPoseImmediate('pointing');
         if (vrmaActions.pointing) {
-          vrmaActions.pointing.reset().setLoop(THREE.LoopRepeat, Infinity).play();
+          vrmaActions.pointing.reset().setLoop(THREE.LoopOnce, 1);
+          vrmaActions.pointing.clampWhenFinished = true;
+          vrmaActions.pointing.play();
           currentMixerAction = vrmaActions.pointing;
           mixer.update(0.016);
         }
@@ -293,7 +293,7 @@ function createXiaoRanController(targetScene, targetCamera) {
           if (vrmAnim) {
             const clip = createVRMAnimationClip(vrmAnim, vrm);
             console.info(
-              `[AR VRMA] 已載入動作檔：${url}（動畫軌道數：${clip.tracks.length}，時長：${clip.duration.toFixed(2)} 秒）`
+              `[AR VRMA] ${key}.vrma 載入狀態與軌道數：載入成功（檔案：${url}，軌道數：${clip.tracks.length}，時長：${clip.duration.toFixed(2)} 秒）`
             );
             if (clip.tracks.length > 0) {
               vrmaClips[key] = clip;
@@ -301,18 +301,28 @@ function createXiaoRanController(targetScene, targetCamera) {
               vrmaLoadStates[key] = 'ready';
             } else {
               vrmaLoadStates[key] = 'empty';
-              console.warn(`[AR VRMA] ${url} 軌道數量為 0（空軌道），將保留 pointing 動作與親切點頭律動，不切換至空姿態。`);
+              console.warn(`[AR VRMA] ${key}.vrma 缺少動畫關鍵影格（軌道數為 0），將自動以安全降級動作代替，避免角色靜止！`);
             }
           } else {
             vrmaLoadStates[key] = 'empty';
-            console.info(`[AR VRMA] ${url} 不含 vrmAnimations 軌道，啟用內建骨架姿態降級。`);
+            console.warn(`[AR VRMA] ${key}.vrma 不含 vrmAnimations 動畫軌，已啟用安全降級骨架動作！`);
           }
         } catch (err) {
           vrmaLoadStates[key] = 'missing';
-          console.info(`[AR VRMA] 未偵測到外部動作檔 ${url}，已安全降級為內建優雅導覽骨架動作 (${err.message || '404'})`);
+          console.warn(`[AR VRMA] ${key}.vrma 載入狀態與軌道數：載入失敗 (${err.message || '404'})，已啟用安全降級優雅導覽動作！`);
         }
       })
     );
+  }
+
+  let activeTransitionToken = 0;
+  let transitionTriggeredForToken = -1;
+
+  function getNextAlternatingPose(finishedPose) {
+    if (finishedPose === 'greeting') return 'pointing';
+    if (finishedPose === 'pointing') return 'welcome';
+    if (finishedPose === 'welcome' && !vatAnim.loopingWelcome) return 'pointing';
+    return null;
   }
 
   function playAction(actionName, options = {}) {
@@ -325,24 +335,37 @@ function createXiaoRanController(targetScene, targetCamera) {
       greetingFallbackTimer = null;
     }
 
-    const nextVrmaAction = vrmaActions[actionName];
+    const prevMode = currentMixerAction ? activePoseMode : 'init';
+    activeTransitionToken++;
 
-    // 若目標為 welcome 但 welcome.vrma 為空軌道，保留現有 pointing 動作並加上親切點頭微動（絕不回退 T-Pose）
-    if (actionName === 'welcome' && vrmaLoadStates.welcome === 'empty') {
-      nodBoostUntil = performance.now() + 2600;
-      if (vrmaActions.pointing && currentMixerAction !== vrmaActions.pointing) {
-        playAction('pointing');
-      } else {
-        activePoseMode = 'pointing';
+    // 若目標動作檔案缺失或為空軌道，絕不可停在靜止站立，自動改用可用動作或程序化安全降級姿態
+    let targetName = actionName;
+    if (targetName === 'welcome' && (vrmaLoadStates.welcome === 'empty' || vrmaLoadStates.welcome === 'missing')) {
+      console.warn('[AR VRMA] welcome.vrma 無有效動畫軌道，啟用安全降級（維持 pointing 搭配點頭／程序化動作輪播）。');
+      nodBoostUntil = performance.now() + 3200;
+      if (!vrmaActions.pointing) {
+        // 連 pointing 也無 VRMA 時，完全走程序化姿態交替
+        activePoseMode = 'welcome';
+        welcomeReturnTimer = setTimeout(() => {
+          if (!isDisposed && AR_STATE.isTracking && activePoseMode === 'welcome' && !vatAnim.loopingWelcome) {
+            playAction('pointing');
+          }
+        }, 4200);
+        return;
       }
-      return;
+      targetName = 'pointing';
     }
 
-    activePoseMode = actionName;
+    const nextVrmaAction = vrmaActions[targetName];
+    activePoseMode = targetName;
     poseTimer = 0;
 
+    if (AR_STATE.isTracking) {
+      console.info(`[AR VRMA Pose] 播放動作切換：${prevMode} ➔ ${targetName}`);
+    }
+
     if (mixer && nextVrmaAction) {
-      const shouldLoop = actionName === 'pointing' || (actionName === 'welcome' && Boolean(options.loop));
+      const shouldLoop = targetName === 'welcome' && Boolean(options.loop);
 
       nextVrmaAction.enabled = true;
       nextVrmaAction.paused = false;
@@ -360,19 +383,27 @@ function createXiaoRanController(targetScene, targetCamera) {
 
       if (currentMixerAction && currentMixerAction !== nextVrmaAction) {
         nextVrmaAction.play();
-        currentMixerAction.crossFadeTo(nextVrmaAction, 0.45, false);
+        currentMixerAction.crossFadeTo(nextVrmaAction, 0.35, false);
       } else {
         nextVrmaAction.fadeIn(0.3).play();
       }
       currentMixerAction = nextVrmaAction;
-    } else if (actionName === 'greeting') {
-      // 降級姿態模式：揮手打招呼 3.2 秒後平滑過渡為講解指向姿態
+    } else if (targetName === 'greeting') {
+      // 程序化降級姿態輪播：greeting 3.2 秒 -> pointing
       greetingFallbackTimer = setTimeout(() => {
         if (!isDisposed && AR_STATE.isTracking && activePoseMode === 'greeting') {
           playAction('pointing');
         }
       }, 3200);
-    } else if (actionName === 'welcome' && !options.loop) {
+    } else if (targetName === 'pointing') {
+      // 程序化降級姿態輪播：pointing 5.0 秒 -> welcome
+      welcomeReturnTimer = setTimeout(() => {
+        if (!isDisposed && AR_STATE.isTracking && activePoseMode === 'pointing') {
+          playAction('welcome');
+        }
+      }, 5000);
+    } else if (targetName === 'welcome' && !options.loop) {
+      // 程序化降級姿態輪播：welcome 4.5 秒 -> pointing
       welcomeReturnTimer = setTimeout(() => {
         if (!isDisposed && AR_STATE.isTracking && activePoseMode === 'welcome') {
           playAction('pointing');
@@ -681,14 +712,14 @@ function createXiaoRanController(targetScene, targetCamera) {
       avatarGroup.visible = true;
     }
 
-    // 2. 依當前動作狀態平滑調整水平朝向（修正 pointing.vrma 略偏一側問題）
+    // 2. 依當前動作狀態平滑調整水平朝向（維持 pointing 與 welcome 皆正面朝向畫面中央，不突然偏側）
     const targetYaw = activePoseMode === 'pointing'
       ? (BASE_AVATAR_YAW + POINTING_YAW_OFFSET)
       : BASE_AVATAR_YAW;
     avatarGroup.rotation.y = THREE.MathUtils.lerp(
       avatarGroup.rotation.y,
       targetYaw,
-      Math.min(1, safeDelta * 5.0)
+      Math.min(1, safeDelta * 4.0)
     );
 
     // 3. FOV 與攝影機可視深度自適應螢幕空間右下角導覽員站位
@@ -712,10 +743,26 @@ function createXiaoRanController(targetScene, targetCamera) {
       avatarGroup.scale.setScalar(desiredWorldHeight * Math.max(0.0001, currentVisibleScale));
     }
 
-    // 4. 更新動作系統（VRMA 優先；若無外部檔則平順插值內建骨架動作）
+    // 4. 更新動作系統（VRMA 優先；提前 0.3 秒平滑交叉淡入交替輪播 greeting -> pointing <-> welcome）
     if (vrm) {
       if (mixer && currentMixerAction) {
         mixer.update(safeDelta);
+
+        if (
+          AR_STATE.isTracking &&
+          currentMixerAction === vrmaActions[activePoseMode] &&
+          transitionTriggeredForToken !== activeTransitionToken
+        ) {
+          const activeClip = vrmaClips[activePoseMode];
+          if (activeClip && activeClip.duration > 0.6 && currentMixerAction.time >= activeClip.duration - 0.3) {
+            const nextPose = getNextAlternatingPose(activePoseMode);
+            if (nextPose) {
+              transitionTriggeredForToken = activeTransitionToken;
+              playAction(nextPose);
+            }
+          }
+        }
+
         // 若空軌道備援觸發點頭微動，疊加柔和頭部點頭感
         if (performance.now() < nodBoostUntil && vrm.humanoid) {
           const headNode = vrm.humanoid.getNormalizedBoneNode('head');
