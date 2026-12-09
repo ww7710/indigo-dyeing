@@ -38,6 +38,11 @@ const VRM_ASSET_PATHS = {
   }
 };
 
+// 角色水平朝向微調常數（單位：弧度 rad；負值向左／畫面中央轉正，正值向右轉）
+// 若需微調動作二（pointing.vrma）小染面向畫面中央觀眾的角度，直接修改 POINTING_YAW_OFFSET 即可
+const BASE_AVATAR_YAW = -0.22;
+const POINTING_YAW_OFFSET = -0.20;
+
 const MARKERS_DB = {
   street: {
     id: 'street',
@@ -69,7 +74,7 @@ const MARKERS_DB = {
     fallbackFile: 'images/ar/marker_pot.jpg',
     desc: '沈睡於老街巷弄地底下的百年陶缸與沉澱石槽，是見證北台灣天然發酵染色的活古蹟！透過微生物還原與空氣氧化，成就獨一無二的湛藍魔法。',
     dialog: '快湊近看這口百年大陶缸！猜猜看，缸裡的藍草染液一開始其實是「黃綠色」的？只要遇見空氣中的氧氣，就會瞬間施展變色魔法變成深邃靛藍！',
-    actionLabel: '啟動攪缸氧化變色模擬器',
+    actionLabel: '🧪 觀看 3D 染缸五階段發酵',
     targetNotes: '特徵檔：ar_marker_pot.mind · 巨大陶製染缸口、沉澱石槽、發酵沫',
     hudData: {
       location: '老街歷史巷弄古染坊遺址',
@@ -118,7 +123,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initLockFrameButton();
   initMarkerSelector();
   initSnapshotFeature();
-  initVatSimulator();
   initAudioInteractions();
   initGuideModals();
 
@@ -159,15 +163,19 @@ function createXiaoRanController(targetScene, targetCamera) {
   const modelHolder = new THREE.Group();
   avatarGroup.add(modelHolder);
 
-  // 輔助 3D 元素：百年染缸與工坊布幔特效（僅於偵測成功且對應特定地標時浮現）
-  const { vatGroup, fabricGroup, liquidMesh, particleSystem } = createCulturalProps(targetScene);
+  // 輔助 3D 元素：百年古陶染缸五階段發酵模型與文化粒子（已移除工坊佔位方塊）
+  const vatProps = createCulturalProps(targetScene);
+  const { vatGroup, particleSystem } = vatProps;
 
   let vrm = null;
   let mixer = null;
   const vrmaClips = {};       // 存放成功載入的 greeting / pointing / welcome AnimationClip
   const vrmaActions = {};     // 存放 AnimationAction
+  const vrmaLoadStates = {};  // 記錄各 .vrma 是否含有效軌道
   let currentMixerAction = null;
   let activePoseMode = 'pointing'; // 'greeting' | 'pointing' | 'welcome'
+  let welcomeReturnTimer = null;
+  let nodBoostUntil = 0;
 
   let targetVisibleScale = 0;
   let currentVisibleScale = 0;
@@ -175,7 +183,19 @@ function createXiaoRanController(targetScene, targetCamera) {
   let isDisposed = false;
   let poseTimer = 0;
 
-  // 骨骼節點正規化狀態（當無 .vrma 檔時的平滑程序化姿態降級機制）
+  // 3D 百年染缸傾斜與五階段發酵動畫狀態
+  const vatAnim = {
+    isRunning: false,
+    elapsed: 0,
+    lastStage: 0,
+    tiltProgress: 0,
+    targetTilt: 0,
+    currentColor: new THREE.Color(0x7dd3fc),
+    targetColor: new THREE.Color(0x7dd3fc),
+    loopingWelcome: false
+  };
+
+  // 骨骼節點正規化狀態（當無 .vrma 檔或空軌道時的平滑程序化姿態降級機制）
   const proceduralJoints = {
     rightUpperArm: { x: 0, y: 0, z: 0 },
     rightLowerArm: { x: 0, y: 0, z: 0 },
@@ -221,21 +241,38 @@ function createXiaoRanController(targetScene, targetCamera) {
       modelHolder.scale.setScalar(baseNormalizeFactor);
       modelHolder.add(vrm.scene);
 
-      // 讓柯山菁站立於右下方並微向畫面中央（標記圖卡區）側身引導視線
-      avatarGroup.rotation.y = -0.22;
+      // 預設水平朝向角（pointing 狀態時會在 update 中平滑套用 POINTING_YAW_OFFSET）
+      avatarGroup.rotation.y = BASE_AVATAR_YAW;
 
       mixer = new THREE.AnimationMixer(vrm.scene);
       mixer.addEventListener('finished', (event) => {
-        if (event.action === vrmaActions.greeting && vrmaActions.pointing) {
+        if (isDisposed) return;
+        if (event.action === vrmaActions.greeting && activePoseMode === 'greeting') {
+          playAction('pointing');
+        } else if (
+          event.action === vrmaActions.welcome &&
+          activePoseMode === 'welcome' &&
+          !vatAnim.loopingWelcome
+        ) {
           playAction('pointing');
         }
       });
 
-      // 嘗試預載入所有 .vrma 動畫，任一檔案缺失均以 try/catch 安全降級
+      // 平行嘗試預載入所有 .vrma 動畫，並輸出軌道數與時長供檢核
       await loadVRMAClipsSafely();
+      if (isDisposed || !vrm) return;
 
-      // 立即設定初始自然待命姿態（避免單幀 T-Pose）
-      applyProceduralPoseImmediate('pointing');
+      // 若在 .vrma 尚在下載期間使用者已掃描鎖定，立即補播當前目標動作；否則預備待機姿態避免 T-Pose
+      if (AR_STATE.isTracking && vrmaActions[activePoseMode]) {
+        playAction(activePoseMode, { loop: vatAnim.loopingWelcome });
+      } else {
+        applyProceduralPoseImmediate('pointing');
+        if (vrmaActions.pointing) {
+          vrmaActions.pointing.reset().setLoop(THREE.LoopRepeat, Infinity).play();
+          currentMixerAction = vrmaActions.pointing;
+          mixer.update(0.016);
+        }
+      }
       vrm.update(0.016);
 
       console.info('[AR VRM] ./AR素材/IP.vrm 載入成功（預設保持 hidden 直到實景辨識鎖定）');
@@ -247,52 +284,85 @@ function createXiaoRanController(targetScene, targetCamera) {
   async function loadVRMAClipsSafely() {
     if (!vrm) return;
     const entries = Object.entries(VRM_ASSET_PATHS.animations);
-    for (const [key, url] of entries) {
-      try {
-        const animGltf = await loader.loadAsync(url);
-        if (isDisposed) return;
-        const vrmAnim = animGltf.userData?.vrmAnimations?.[0];
-        if (vrmAnim) {
-          const clip = createVRMAnimationClip(vrmAnim, vrm);
-          vrmaClips[key] = clip;
-          const action = mixer.clipAction(clip);
-          vrmaActions[key] = action;
-          console.info(`[AR VRMA] 已載入動作檔：${url}`);
-        } else {
-          console.info(`[AR VRMA] ${url} 不含 vrmAnimations 軌道，啟用內建骨架姿態降級。`);
+    await Promise.all(
+      entries.map(async ([key, url]) => {
+        try {
+          const animGltf = await loader.loadAsync(url);
+          if (isDisposed) return;
+          const vrmAnim = animGltf.userData?.vrmAnimations?.[0];
+          if (vrmAnim) {
+            const clip = createVRMAnimationClip(vrmAnim, vrm);
+            console.info(
+              `[AR VRMA] 已載入動作檔：${url}（動畫軌道數：${clip.tracks.length}，時長：${clip.duration.toFixed(2)} 秒）`
+            );
+            if (clip.tracks.length > 0) {
+              vrmaClips[key] = clip;
+              vrmaActions[key] = mixer.clipAction(clip);
+              vrmaLoadStates[key] = 'ready';
+            } else {
+              vrmaLoadStates[key] = 'empty';
+              console.warn(`[AR VRMA] ${url} 軌道數量為 0（空軌道），將保留 pointing 動作與親切點頭律動，不切換至空姿態。`);
+            }
+          } else {
+            vrmaLoadStates[key] = 'empty';
+            console.info(`[AR VRMA] ${url} 不含 vrmAnimations 軌道，啟用內建骨架姿態降級。`);
+          }
+        } catch (err) {
+          vrmaLoadStates[key] = 'missing';
+          console.info(`[AR VRMA] 未偵測到外部動作檔 ${url}，已安全降級為內建優雅導覽骨架動作 (${err.message || '404'})`);
         }
-      } catch (err) {
-        console.info(`[AR VRMA] 未偵測到外部動作檔 ${url}，已安全降級為內建優雅導覽骨架動作 (${err.message || '404'})`);
-      }
-    }
+      })
+    );
   }
 
-  function playAction(actionName) {
-    activePoseMode = actionName;
-    poseTimer = 0;
-
+  function playAction(actionName, options = {}) {
+    if (welcomeReturnTimer) {
+      clearTimeout(welcomeReturnTimer);
+      welcomeReturnTimer = null;
+    }
     if (greetingFallbackTimer) {
       clearTimeout(greetingFallbackTimer);
       greetingFallbackTimer = null;
     }
 
     const nextVrmaAction = vrmaActions[actionName];
+
+    // 若目標為 welcome 但 welcome.vrma 為空軌道，保留現有 pointing 動作並加上親切點頭微動（絕不回退 T-Pose）
+    if (actionName === 'welcome' && vrmaLoadStates.welcome === 'empty') {
+      nodBoostUntil = performance.now() + 2600;
+      if (vrmaActions.pointing && currentMixerAction !== vrmaActions.pointing) {
+        playAction('pointing');
+      } else {
+        activePoseMode = 'pointing';
+      }
+      return;
+    }
+
+    activePoseMode = actionName;
+    poseTimer = 0;
+
     if (mixer && nextVrmaAction) {
-      // 使用真實 .vrma 動畫混合播放
-      if (actionName === 'greeting') {
-        nextVrmaAction.reset();
+      const shouldLoop = actionName === 'pointing' || (actionName === 'welcome' && Boolean(options.loop));
+
+      nextVrmaAction.enabled = true;
+      nextVrmaAction.paused = false;
+      nextVrmaAction.setEffectiveTimeScale(1);
+      nextVrmaAction.setEffectiveWeight(1);
+      nextVrmaAction.reset();
+
+      if (shouldLoop) {
+        nextVrmaAction.setLoop(THREE.LoopRepeat, Infinity);
+        nextVrmaAction.clampWhenFinished = false;
+      } else {
         nextVrmaAction.setLoop(THREE.LoopOnce, 1);
         nextVrmaAction.clampWhenFinished = true;
-      } else {
-        nextVrmaAction.reset();
-        nextVrmaAction.setLoop(THREE.LoopRepeat, Infinity);
       }
 
       if (currentMixerAction && currentMixerAction !== nextVrmaAction) {
         nextVrmaAction.play();
-        currentMixerAction.crossFadeTo(nextVrmaAction, 0.45, true);
+        currentMixerAction.crossFadeTo(nextVrmaAction, 0.45, false);
       } else {
-        nextVrmaAction.fadeIn(0.35).play();
+        nextVrmaAction.fadeIn(0.3).play();
       }
       currentMixerAction = nextVrmaAction;
     } else if (actionName === 'greeting') {
@@ -302,6 +372,12 @@ function createXiaoRanController(targetScene, targetCamera) {
           playAction('pointing');
         }
       }, 3200);
+    } else if (actionName === 'welcome' && !options.loop) {
+      welcomeReturnTimer = setTimeout(() => {
+        if (!isDisposed && AR_STATE.isTracking && activePoseMode === 'welcome') {
+          playAction('pointing');
+        }
+      }, 4500);
     }
   }
 
@@ -396,6 +472,199 @@ function createXiaoRanController(targetScene, targetCamera) {
     }
   }
 
+  function setVatDialogStage(stageNum, text) {
+    const dialogEl = document.getElementById('ar-dialog-text');
+    if (dialogEl) dialogEl.textContent = text;
+    highlightDialogueBox();
+    if (window.playIndigoChime) {
+      const notes = [523.25, 587.33, 659.25, 783.99, 987.77];
+      window.playIndigoChime(notes[(stageNum - 1) % notes.length]);
+    }
+  }
+
+  function startFiveStageVatAnimation() {
+    vatAnim.isRunning = true;
+    vatAnim.elapsed = 0;
+    vatAnim.lastStage = 0;
+    vatAnim.targetTilt = 1;
+    vatAnim.loopingWelcome = true;
+    vatAnim.currentColor.setHex(0x7dd3fc);
+    vatAnim.targetColor.setHex(0x7dd3fc);
+
+    // 重置各階段道具狀態
+    vatProps.leaves.forEach((leaf) => {
+      leaf.mesh.visible = false;
+      leaf.mesh.position.copy(leaf.startPos);
+      leaf.mesh.rotation.set(leaf.initRotX, leaf.initRotY, leaf.initRotZ);
+    });
+    vatProps.alkaliDrops.forEach((drop) => {
+      drop.mesh.visible = false;
+      drop.mesh.position.copy(drop.startPos);
+    });
+    vatProps.stirringStick.visible = false;
+    vatProps.foamGroup.visible = false;
+    vatProps.foamBubbles.forEach((b) => {
+      b.mesh.scale.setScalar(0.01);
+    });
+
+    // 播放柯山菁 welcome.vrma 搭配五階段導覽
+    playAction('welcome', { loop: true });
+  }
+
+  function resetVatAnimation() {
+    vatAnim.isRunning = false;
+    vatAnim.elapsed = 0;
+    vatAnim.lastStage = 0;
+    vatAnim.targetTilt = 0;
+    vatAnim.loopingWelcome = false;
+    vatAnim.targetColor.setHex(0x84cc16);
+
+    vatProps.leaves.forEach((leaf) => { leaf.mesh.visible = false; });
+    vatProps.alkaliDrops.forEach((drop) => { drop.mesh.visible = false; });
+    vatProps.stirringStick.visible = false;
+    vatProps.foamGroup.visible = false;
+    vatProps.rippleGroup.visible = false;
+  }
+
+  function updateFiveStageVatProps(safeDelta, elapsed) {
+    // 1. 染缸平滑前傾動畫（繞 X 軸前傾約 40 度）
+    vatAnim.tiltProgress = THREE.MathUtils.lerp(
+      vatAnim.tiltProgress,
+      vatAnim.targetTilt,
+      Math.min(1, safeDelta * 4.5)
+    );
+    vatGroup.rotation.x = THREE.MathUtils.degToRad(40) * vatAnim.tiltProgress;
+
+    if (!vatAnim.isRunning) {
+      // 待機（尚未按互動鈕前）保持清亮還原液微波動
+      vatAnim.currentColor.lerp(vatAnim.targetColor, Math.min(1, safeDelta * 3.0));
+      vatProps.liquidSurfaceMat.color.copy(vatAnim.currentColor);
+      vatProps.liquidBodyMat.color.copy(vatAnim.currentColor).multiplyScalar(0.72);
+      return;
+    }
+
+    vatAnim.elapsed += safeDelta;
+    const t = vatAnim.elapsed;
+
+    // 決定目前所屬階段 (1..5)
+    let currentStage = 1;
+    if (t < 3.0) currentStage = 1;
+    else if (t < 6.0) currentStage = 2;
+    else if (t < 9.0) currentStage = 3;
+    else if (t < 12.5) currentStage = 4;
+    else if (t < 16.0) currentStage = 5;
+    else currentStage = 6; // 結束回正
+
+    if (currentStage !== vatAnim.lastStage) {
+      vatAnim.lastStage = currentStage;
+      if (currentStage === 1) {
+        vatAnim.targetColor.setHex(0x7dd3fc);
+        setVatDialogStage(1, '【階段 1／5 · 清水靜置】先於百年古陶缸注入清澈水波，讓水質環境靜置安定！💧');
+      } else if (currentStage === 2) {
+        vatAnim.targetColor.setHex(0xa3e635);
+        setVatDialogStage(2, '【階段 2／5 · 加入藍草葉】投入翠綠三峽大菁（馬藍）葉片浸泡萃取，清水漸轉為淡黃綠色！🌿');
+      } else if (currentStage === 3) {
+        vatAnim.targetColor.setHex(0x65a30d);
+        setVatDialogStage(3, '【階段 3／5 · 加入鹼液、糖與米酒】倒入石灰鹼液與糖分米酒促進微生物發酵，化為濃稠混濁的黃綠還原液！🍶');
+      } else if (currentStage === 4) {
+        vatAnim.targetColor.setHex(0x0d9488);
+        setVatDialogStage(4, '【階段 4／5 · 木棍攪缸打氧】木棍伸入缸內畫圓攪動掀起漩渦波紋，將空氣氧分子充分帶入染液！🪵');
+      } else if (currentStage === 5) {
+        vatAnim.targetColor.setHex(0x1e3a8a);
+        setVatDialogStage(5, '【階段 5／5 · 氧化變色與藍染之花】染液氧化轉為深邃飽滿「三峽靛藍」，中央綻放綿密「藍染之花」！✨');
+      } else {
+        // 五階段展演完成：染缸平滑回正，小染平滑切回 pointing
+        vatAnim.isRunning = false;
+        vatAnim.targetTilt = 0;
+        vatAnim.loopingWelcome = false;
+        if (AR_STATE.isTracking) {
+          playAction('pointing');
+        }
+        const actionBtn = document.getElementById('btn-ar-action');
+        if (actionBtn) {
+          actionBtn.innerHTML = '<span>🧪 重播 3D 染缸五階段發酵動畫</span>';
+        }
+        return;
+      }
+    }
+
+    // 顏色平滑轉移（階段 1 清透淡藍 -> 階段 2 淡黃綠 -> 階段 3 濃濁黃綠 -> 階段 4 藍綠 -> 階段 5 深湛藍）
+    const colorSpeed = currentStage === 5 ? 2.4 : 1.6;
+    vatAnim.currentColor.lerp(vatAnim.targetColor, Math.min(1, safeDelta * colorSpeed));
+    vatProps.liquidSurfaceMat.color.copy(vatAnim.currentColor);
+    vatProps.liquidBodyMat.color.copy(vatAnim.currentColor).multiplyScalar(0.72);
+    vatProps.liquidSurfaceMat.opacity = currentStage === 1 ? 0.78 : (currentStage === 3 ? 0.96 : 0.92);
+
+    // 階段 1 與 4：水波／漩渦波紋動畫
+    vatProps.rippleGroup.visible = currentStage === 1 || currentStage === 4;
+    if (vatProps.rippleGroup.visible) {
+      const spinSpeed = currentStage === 4 ? 5.2 : 0.9;
+      vatProps.rippleGroup.rotation.y += safeDelta * spinSpeed;
+      vatProps.rippleRings.forEach((ring, idx) => {
+        const pulse = currentStage === 4
+          ? 0.85 + Math.sin(elapsed * 8.0 + idx * 1.4) * 0.14
+          : 0.75 + ((elapsed * 0.5 + idx * 0.45) % 1) * 0.38;
+        ring.scale.setScalar(pulse);
+      });
+    }
+
+    // 階段 2～5：藍草葉片飄落與浸泡（階段 2 飄落，階段 3~5 逐漸沉入混濁與深藍液面下方）
+    if (currentStage >= 2) {
+      const leafStageProgress = Math.min(1, Math.max(0, (t - 3.0) / 2.2));
+      vatProps.leaves.forEach((leaf, i) => {
+        leaf.mesh.visible = currentStage <= 4;
+        if (currentStage === 2) {
+          const localP = THREE.MathUtils.clamp((leafStageProgress - i * 0.04) * 1.35, 0, 1);
+          leaf.mesh.position.y = THREE.MathUtils.lerp(leaf.startPos.y, leaf.endY, localP);
+          leaf.mesh.position.x = leaf.endX + Math.sin(elapsed * 3.5 + i) * 0.04 * (1 - localP);
+          leaf.mesh.rotation.z = leaf.initRotZ + Math.sin(elapsed * 4.0 + i) * 0.4 * (1 - localP);
+        } else {
+          leaf.mesh.position.set(leaf.endX, leaf.endY - 0.025, leaf.endZ);
+        }
+      });
+    }
+
+    // 階段 3：石灰鹼液、糖與米酒滴落溶解
+    vatProps.alkaliDrops.forEach((drop, i) => {
+      if (currentStage === 3) {
+        drop.mesh.visible = true;
+        const cycle = (t - 6.0 + i * 0.11) % 1.1;
+        drop.mesh.position.y = THREE.MathUtils.lerp(drop.startPos.y, 0.14, cycle / 1.1);
+        drop.mesh.position.x = drop.startPos.x + Math.sin(elapsed * 4 + i) * 0.015;
+      } else {
+        drop.mesh.visible = false;
+      }
+    });
+
+    // 階段 4：傳統木棍伸入缸內做圓周攪拌
+    if (currentStage === 4) {
+      vatProps.stirringStick.visible = true;
+      const angle = elapsed * 6.5;
+      vatProps.stirringStick.position.set(
+        Math.cos(angle) * 0.14,
+        0.34 + Math.sin(elapsed * 10) * 0.015,
+        Math.sin(angle) * 0.14
+      );
+      vatProps.stirringStick.rotation.z = Math.cos(angle) * 0.24;
+      vatProps.stirringStick.rotation.x = -Math.sin(angle) * 0.24;
+    } else {
+      vatProps.stirringStick.visible = false;
+    }
+
+    // 階段 5：藍染之花綿密泡沫在液面中央綻放
+    if (currentStage === 5) {
+      vatProps.foamGroup.visible = true;
+      const bloom = THREE.MathUtils.clamp((t - 12.5) / 1.8, 0, 1);
+      vatProps.foamBubbles.forEach((b, i) => {
+        const s = b.targetScale * bloom * (0.9 + Math.sin(elapsed * 3.5 + i) * 0.12);
+        b.mesh.scale.setScalar(Math.max(0.01, s));
+        b.mesh.position.y = 0.178 + Math.sin(elapsed * 2.5 + i * 0.6) * 0.008;
+      });
+    } else {
+      vatProps.foamGroup.visible = false;
+    }
+  }
+
   function update(delta, elapsed) {
     if (isDisposed) return;
     const safeDelta = Math.min(Math.max(delta, 0.001), 0.1);
@@ -412,7 +681,17 @@ function createXiaoRanController(targetScene, targetCamera) {
       avatarGroup.visible = true;
     }
 
-    // 2. FOV 與攝影機可視深度自適應螢幕空間右下角導覽員站位
+    // 2. 依當前動作狀態平滑調整水平朝向（修正 pointing.vrma 略偏一側問題）
+    const targetYaw = activePoseMode === 'pointing'
+      ? (BASE_AVATAR_YAW + POINTING_YAW_OFFSET)
+      : BASE_AVATAR_YAW;
+    avatarGroup.rotation.y = THREE.MathUtils.lerp(
+      avatarGroup.rotation.y,
+      targetYaw,
+      Math.min(1, safeDelta * 5.0)
+    );
+
+    // 3. FOV 與攝影機可視深度自適應螢幕空間右下角導覽員站位
     //    重要：MindAR 投影矩陣的 camera.near 通常大於 10，不可寫死 z = -3.2，須依 near/far 動態計算安全深度
     if (targetCamera && avatarGroup.visible) {
       const near = targetCamera.near || 0.1;
@@ -423,7 +702,6 @@ function createXiaoRanController(targetScene, targetCamera) {
       const aspect = targetCamera.aspect || (16 / 9);
       const halfW = halfH * aspect;
 
-      // 依直向/橫向螢幕微調水平偏移，確保行動端與桌面端都能清楚立於右下角而不遮擋對白框
       const xRatio = aspect < 1 ? 0.34 : 0.44;
       const desiredWorldHeight = halfH * 1.18;
       avatarGroup.position.set(
@@ -434,10 +712,17 @@ function createXiaoRanController(targetScene, targetCamera) {
       avatarGroup.scale.setScalar(desiredWorldHeight * Math.max(0.0001, currentVisibleScale));
     }
 
-    // 3. 更新動作系統（VRMA 優先，無外部 .vrma 則平順插值內建骨架動作）
+    // 4. 更新動作系統（VRMA 優先；若無外部檔則平順插值內建骨架動作）
     if (vrm) {
       if (mixer && currentMixerAction) {
         mixer.update(safeDelta);
+        // 若空軌道備援觸發點頭微動，疊加柔和頭部點頭感
+        if (performance.now() < nodBoostUntil && vrm.humanoid) {
+          const headNode = vrm.humanoid.getNormalizedBoneNode('head');
+          if (headNode) {
+            headNode.rotation.x += Math.sin(elapsed * 5.0) * 0.08;
+          }
+        }
       } else {
         const targets = getProceduralPoseTargets(activePoseMode);
         const jointLerp = Math.min(1, safeDelta * 6.5);
@@ -454,7 +739,7 @@ function createXiaoRanController(targetScene, targetCamera) {
       vrm.update(safeDelta);
     }
 
-    // 4. 更新文化情境粒子與地標專屬輔助 3D 模型（同步依攝影機可視深度縮放）
+    // 5. 更新文化情境粒子與百年染缸 3D 五階段發酵模型（workshop 畫面保持乾淨無任何方塊）
     const nearProp = targetCamera?.near || 0.1;
     const farProp = targetCamera?.far || 1000;
     const propDist = THREE.MathUtils.clamp(nearProp * 4.5, 3.2, Math.max(4.0, farProp * 0.25));
@@ -471,22 +756,28 @@ function createXiaoRanController(targetScene, targetCamera) {
     if (vatGroup) {
       vatGroup.visible = shouldShowCulturalEffects && AR_STATE.activeMarker === 'pot';
       if (vatGroup.visible) {
-        vatGroup.scale.setScalar(propScale);
-        vatGroup.position.set(-0.75 * propScale, (-0.35 + Math.sin(elapsed * 1.4) * 0.025) * propScale, -propDist);
-      }
-    }
-    if (fabricGroup) {
-      fabricGroup.visible = shouldShowCulturalEffects && AR_STATE.activeMarker === 'workshop';
-      if (fabricGroup.visible) {
-        fabricGroup.scale.setScalar(propScale);
-        fabricGroup.position.set(-0.75 * propScale, 0.05 * propScale, -propDist);
-        fabricGroup.rotation.y = Math.sin(elapsed * 1.6) * 0.16;
+        updateFiveStageVatProps(safeDelta, elapsed);
+        const tiltLiftY = vatAnim.tiltProgress * 0.16;
+        const tiltPushZ = vatAnim.tiltProgress * 0.35;
+        const bobY = vatAnim.isRunning ? 0 : Math.sin(elapsed * 1.4) * 0.022;
+        vatGroup.scale.setScalar(propScale * (1 + vatAnim.tiltProgress * 0.14));
+        vatGroup.position.set(
+          -0.68 * propScale,
+          (-0.34 + tiltLiftY + bobY) * propScale,
+          -(propDist - tiltPushZ * propScale)
+        );
+      } else if (vatAnim.isRunning) {
+        resetVatAnimation();
       }
     }
   }
 
   function dispose() {
     isDisposed = true;
+    if (welcomeReturnTimer) {
+      clearTimeout(welcomeReturnTimer);
+      welcomeReturnTimer = null;
+    }
     if (greetingFallbackTimer) {
       clearTimeout(greetingFallbackTimer);
       greetingFallbackTimer = null;
@@ -499,13 +790,15 @@ function createXiaoRanController(targetScene, targetCamera) {
       VRMUtils.deepDispose(vrm.scene);
       vrm = null;
     }
-    targetScene.remove(avatarGroup, particleSystem, vatGroup, fabricGroup, hemiLight, dirLight, rimLight);
+    targetScene.remove(avatarGroup, particleSystem, vatGroup, hemiLight, dirLight, rimLight);
   }
 
   return {
     readyPromise,
     playAction,
     setVisibleState,
+    startFiveStageVatAnimation,
+    resetVatAnimation,
     update,
     dispose,
     getDebugInfo: () => ({
@@ -513,19 +806,18 @@ function createXiaoRanController(targetScene, targetCamera) {
       visible: avatarGroup.visible,
       scaleFactor: currentVisibleScale,
       targetScale: targetVisibleScale,
+      avatarYaw: Number(avatarGroup.rotation.y.toFixed(4)),
       pose: activePoseMode,
-      loadedVRMA: Object.keys(vrmaClips)
-    }),
-    setLiquidColor: (hex) => {
-      if (liquidMesh) liquidMesh.material.color.setHex(hex);
-    },
-    lerpLiquidColor: (hex, alpha) => {
-      if (liquidMesh) liquidMesh.material.color.lerp(new THREE.Color(hex), alpha);
-    }
+      loadedVRMA: Object.keys(vrmaClips),
+      vrmaLoadStates: { ...vrmaLoadStates },
+      vatRunning: vatAnim.isRunning,
+      vatStage: vatAnim.lastStage,
+      vatTiltDeg: Number(THREE.MathUtils.radToDeg(vatGroup.rotation.x).toFixed(1))
+    })
   };
 }
 
-// 建立浮動靛藍粒子與地標 3D 輔助道具（置於畫面左下方，平衡右側導覽員站位）
+// 建立浮動靛藍粒子與 3D 中空陶質百年染缸五階段發酵模組（無工坊測試方塊）
 function createCulturalProps(scene) {
   const particleCount = 120;
   const positions = new Float32Array(particleCount * 3);
@@ -546,35 +838,171 @@ function createCulturalProps(scene) {
   particleSystem.visible = false;
   scene.add(particleSystem);
 
-  // 百年染缸 3D 模型（供「pot」標記使用）
+  // 百年染缸 3D 中空陶缸模型（供「pot」標記與五階段動畫使用）
   const vatGroup = new THREE.Group();
-  const potGeo = new THREE.CylinderGeometry(0.45, 0.35, 0.55, 24);
-  const potMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.8 });
-  const potMesh = new THREE.Mesh(potGeo, potMat);
-  const liquidGeo = new THREE.CylinderGeometry(0.41, 0.41, 0.04, 24);
-  const liquidMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.25, metalness: 0.15 });
-  const liquidMesh = new THREE.Mesh(liquidGeo, liquidMat);
-  liquidMesh.position.y = 0.24;
-  vatGroup.add(potMesh, liquidMesh);
-  vatGroup.position.set(-0.75, -0.35, -3.1);
+  vatGroup.name = 'SanxiaIndigoVat3D';
+
+  // 外缸壁（中空開放缸口）
+  const outerGeo = new THREE.CylinderGeometry(0.46, 0.35, 0.56, 32, 1, true);
+  const outerMat = new THREE.MeshStandardMaterial({ color: 0x57483e, roughness: 0.85, side: THREE.FrontSide });
+  const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+
+  // 內缸壁與內缸底（深陶色内腔，前傾 40 度時清楚看見內部空間）
+  const innerGeo = new THREE.CylinderGeometry(0.425, 0.32, 0.54, 32, 1, true);
+  const innerMat = new THREE.MeshStandardMaterial({ color: 0x261e1a, roughness: 0.9, side: THREE.BackSide });
+  const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+
+  const bottomGeo = new THREE.CircleGeometry(0.32, 32);
+  const bottomMesh = new THREE.Mesh(bottomGeo, new THREE.MeshStandardMaterial({ color: 0x261e1a, roughness: 0.9 }));
+  bottomMesh.rotation.x = -Math.PI / 2;
+  bottomMesh.position.y = -0.26;
+
+  // 厚實陶缸口緣外圈
+  const rimGeo = new THREE.TorusGeometry(0.445, 0.036, 12, 36);
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x6b584c, roughness: 0.75 });
+  const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+  rimMesh.rotation.x = Math.PI / 2;
+  rimMesh.position.y = 0.28;
+
+  // 缸內動態液體（深層液體柱 + 表面水波圓盤）
+  const liquidBodyGeo = new THREE.CylinderGeometry(0.405, 0.32, 0.36, 32);
+  const liquidBodyMat = new THREE.MeshStandardMaterial({ color: 0x5f9ea0, roughness: 0.4, metalness: 0.08 });
+  const liquidBodyMesh = new THREE.Mesh(liquidBodyGeo, liquidBodyMat);
+  liquidBodyMesh.position.y = -0.02;
+
+  const liquidSurfaceGeo = new THREE.CircleGeometry(0.415, 36);
+  const liquidSurfaceMat = new THREE.MeshStandardMaterial({
+    color: 0x84cc16,
+    roughness: 0.22,
+    metalness: 0.12,
+    transparent: true,
+    opacity: 0.9
+  });
+  const liquidSurfaceMesh = new THREE.Mesh(liquidSurfaceGeo, liquidSurfaceMat);
+  liquidSurfaceMesh.rotation.x = -Math.PI / 2;
+  liquidSurfaceMesh.position.y = 0.165;
+
+  // 水波紋與攪動漩渦同心環（階段 1 與 階段 4）
+  const rippleGroup = new THREE.Group();
+  rippleGroup.position.y = 0.172;
+  rippleGroup.visible = false;
+  const rippleRings = [];
+  [0.18, 0.31].forEach((radius, idx) => {
+    const rGeo = new THREE.RingGeometry(radius - 0.015, radius + 0.012, 28, 1, 0, Math.PI * 1.45);
+    const rMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: idx === 0 ? 0.65 : 0.45,
+      side: THREE.DoubleSide
+    });
+    const rMesh = new THREE.Mesh(rGeo, rMat);
+    rMesh.rotation.x = -Math.PI / 2;
+    rMesh.rotation.z = idx * 1.2;
+    rippleGroup.add(rMesh);
+    rippleRings.push(rMesh);
+  });
+
+  // 階段 2：飄落入缸的翠綠藍草葉群
+  const leaves = [];
+  const leafGeo = new THREE.SphereGeometry(0.052, 8, 6);
+  leafGeo.scale(1.3, 0.16, 0.65);
+  for (let i = 0; i < 14; i++) {
+    const lMat = new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? 0x22c55e : 0x16a34a,
+      roughness: 0.65
+    });
+    const lMesh = new THREE.Mesh(leafGeo, lMat);
+    const angle = (i / 14) * Math.PI * 2 + (i % 3) * 0.3;
+    const rad = 0.08 + (i % 4) * 0.075;
+    const endX = Math.cos(angle) * rad;
+    const endZ = Math.sin(angle) * rad;
+    const startPos = new THREE.Vector3(endX * 1.15, 0.62 + (i % 5) * 0.11, endZ * 1.15);
+    const initRotX = (i % 3) * 0.25;
+    const initRotY = angle;
+    const initRotZ = ((i % 4) - 1.5) * 0.22;
+    lMesh.position.copy(startPos);
+    lMesh.visible = false;
+    vatGroup.add(lMesh);
+    leaves.push({ mesh: lMesh, startPos, endX, endY: 0.168, endZ, initRotX, initRotY, initRotZ });
+  }
+
+  // 階段 3：鹼液／米酒／糖液滴與溶質顆粒
+  const alkaliDrops = [];
+  const dropGeo = new THREE.SphereGeometry(0.022, 8, 8);
+  for (let i = 0; i < 16; i++) {
+    const dMat = new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? 0xfef9c3 : 0xf8fafc,
+      transparent: true,
+      opacity: 0.9,
+      roughness: 0.3
+    });
+    const dMesh = new THREE.Mesh(dropGeo, dMat);
+    const angle = i * 0.9;
+    const rad = 0.05 + (i % 3) * 0.07;
+    const startPos = new THREE.Vector3(Math.cos(angle) * rad, 0.68 + (i % 4) * 0.06, Math.sin(angle) * rad);
+    dMesh.position.copy(startPos);
+    dMesh.visible = false;
+    vatGroup.add(dMesh);
+    alkaliDrops.push({ mesh: dMesh, startPos });
+  }
+
+  // 階段 4：傳統木棍攪缸打氧道具
+  const stickGeo = new THREE.CylinderGeometry(0.022, 0.017, 0.68, 12);
+  const stickMat = new THREE.MeshStandardMaterial({ color: 0x8c5034, roughness: 0.72 });
+  const stirringStick = new THREE.Mesh(stickGeo, stickMat);
+  stirringStick.position.set(0.12, 0.34, 0);
+  stirringStick.visible = false;
+
+  // 階段 5：藍染之花（液面中央盛開的綿密淡藍／深靛氣泡泡沫）
+  const foamGroup = new THREE.Group();
+  foamGroup.visible = false;
+  const foamBubbles = [];
+  const bubbleGeo = new THREE.SphereGeometry(0.032, 10, 10);
+  for (let i = 0; i < 28; i++) {
+    const bMat = new THREE.MeshStandardMaterial({
+      color: i % 3 === 0 ? 0x93c5fd : (i % 3 === 1 ? 0x60a5fa : 0xdbeafe),
+      roughness: 0.25,
+      transparent: true,
+      opacity: 0.92
+    });
+    const bMesh = new THREE.Mesh(bubbleGeo, bMat);
+    const angle = i * 2.39996; // 黃金角螺旋緊密簇擁
+    const distFromCenter = Math.sqrt(i / 28) * 0.21;
+    bMesh.position.set(Math.cos(angle) * distFromCenter, 0.178, Math.sin(angle) * distFromCenter);
+    const targetScale = 0.55 + (1 - distFromCenter / 0.25) * 0.65;
+    bMesh.scale.setScalar(0.01);
+    foamGroup.add(bMesh);
+    foamBubbles.push({ mesh: bMesh, targetScale });
+  }
+
+  vatGroup.add(
+    outerMesh,
+    innerMesh,
+    bottomMesh,
+    rimMesh,
+    liquidBodyMesh,
+    liquidSurfaceMesh,
+    rippleGroup,
+    stirringStick,
+    foamGroup
+  );
+  vatGroup.position.set(-0.68, -0.34, -3.2);
   vatGroup.visible = false;
   scene.add(vatGroup);
 
-  // 三峽藍染布幔 3D 模型（供「workshop」標記使用）
-  const fabricGroup = new THREE.Group();
-  const fabricGeo = new THREE.PlaneGeometry(0.7, 1.0, 12, 12);
-  const fabricMat = new THREE.MeshStandardMaterial({
-    color: 0x254a64,
-    side: THREE.DoubleSide,
-    roughness: 0.55
-  });
-  const fabricMesh = new THREE.Mesh(fabricGeo, fabricMat);
-  fabricGroup.add(fabricMesh);
-  fabricGroup.position.set(-0.75, 0.05, -3.1);
-  fabricGroup.visible = false;
-  scene.add(fabricGroup);
-
-  return { vatGroup, fabricGroup, liquidMesh, particleSystem };
+  return {
+    vatGroup,
+    liquidSurfaceMat,
+    liquidBodyMat,
+    rippleGroup,
+    rippleRings,
+    leaves,
+    alkaliDrops,
+    stirringStick,
+    foamGroup,
+    foamBubbles,
+    particleSystem
+  };
 }
 
 // ============================================================================
@@ -1048,6 +1476,7 @@ function handleTargetLost(marker) {
 
   AR_STATE.isTracking = false;
   if (activeXiaoRanController) {
+    activeXiaoRanController.resetVatAnimation?.();
     activeXiaoRanController.setVisibleState(false);
   }
 
@@ -1262,6 +1691,7 @@ async function switchMarker(markerId, options = { keepCameraState: true }) {
   AR_STATE.hasDetectedInSession = false;
 
   if (activeXiaoRanController) {
+    activeXiaoRanController.resetVatAnimation?.();
     activeXiaoRanController.setVisibleState(false);
   }
   updateLockButtonUI();
@@ -1320,20 +1750,29 @@ function triggerSpecialAction() {
   const markerId = AR_STATE.activeMarker;
   const dialogEl = document.getElementById('ar-dialog-text');
 
-  // 點擊專屬互動鈕時，若模型已現身則切換為 welcome.vrma（或內建歡迎動作）
-  if (activeXiaoRanController && AR_STATE.isTracking) {
-    activeXiaoRanController.playAction('welcome');
-  }
-
   if (markerId === 'street') {
+    if (activeXiaoRanController && AR_STATE.isTracking) {
+      activeXiaoRanController.playAction('welcome');
+    }
     if (dialogEl) {
       dialogEl.textContent = '【老街尋寶圖】看到牌樓最頂端的立體泥塑了嗎？刻著「染」字代表染布作坊，「布」字代表布匹商行——這可是百年前最霸氣的立體招牌呢！';
     }
     highlightDialogueBox();
     if (window.playIndigoChime) window.playIndigoChime(784);
   } else if (markerId === 'pot') {
-    openVatSimulator();
+    if (activeXiaoRanController && AR_STATE.isTracking) {
+      activeXiaoRanController.startFiveStageVatAnimation();
+    } else {
+      if (dialogEl) {
+        dialogEl.textContent = '請先開啟實景相機並對準「百年染缸」圖卡偵測成功後，即可觀看 3D 染缸前傾與五階段天然發酵動畫喔！🧪';
+      }
+      highlightDialogueBox();
+      if (window.playIndigoChime) window.playIndigoChime(440);
+    }
   } else {
+    if (activeXiaoRanController && AR_STATE.isTracking) {
+      activeXiaoRanController.playAction('welcome');
+    }
     if (dialogEl) {
       dialogEl.textContent = '【【藍染五魔法】隨性浪漫的「扎染」、對稱幾何的「夾染」、細膩刺繡感的「縫染」、水墨漸層的「段染」，還有像版畫一樣精緻的「型染」——你最想親手做哪一種呢？';
     }
@@ -1479,160 +1918,7 @@ function finishAndDownloadPostcard(canvas) {
 }
 
 // ============================================================================
-// 9. 攪缸氧化變色模擬器邏輯 (Vat Agitation & Oxidation Simulator)
-// ============================================================================
-let vatOxidationTimer = null;
-let vatBubbleTimer = null;
-
-function initVatSimulator() {
-  const closeBtn = document.getElementById('btn-close-vat-sim');
-  const finishBtn = document.getElementById('btn-finish-vat');
-  const restartBtn = document.getElementById('btn-restart-vat');
-
-  if (closeBtn) closeBtn.addEventListener('click', closeVatSimulator);
-  if (finishBtn) {
-    finishBtn.addEventListener('click', () => {
-      closeVatSimulator();
-      const dialogEl = document.getElementById('ar-dialog-text');
-      if (dialogEl) {
-        dialogEl.textContent = '太厲害了！你完美掌握了三峽傳統「攪缸」秘訣！隨著木棒翻攪注入滿滿氧氣，染液表面浮出的這層綿密「藍染之花」，就是染缸活力滿分的最佳證明喔！✨';
-      }
-      highlightDialogueBox();
-    });
-  }
-  if (restartBtn) restartBtn.addEventListener('click', startVatOxidationAnimation);
-}
-
-function openVatSimulator() {
-  const overlay = document.getElementById('vat-simulator-overlay');
-  if (!overlay) return;
-
-  overlay.classList.remove('hidden');
-  setTimeout(() => {
-    overlay.classList.remove('opacity-0', 'pointer-events-none');
-    overlay.classList.add('opacity-100');
-  }, 20);
-
-  if (window.playIndigoChime) window.playIndigoChime(587.33);
-  startVatOxidationAnimation();
-}
-
-function closeVatSimulator() {
-  const overlay = document.getElementById('vat-simulator-overlay');
-  if (!overlay) return;
-
-  if (vatOxidationTimer) clearInterval(vatOxidationTimer);
-  if (vatBubbleTimer) clearInterval(vatBubbleTimer);
-
-  overlay.classList.remove('opacity-100');
-  overlay.classList.add('opacity-0', 'pointer-events-none');
-  setTimeout(() => {
-    overlay.classList.add('hidden');
-  }, 500);
-}
-
-function startVatOxidationAnimation() {
-  if (vatOxidationTimer) clearInterval(vatOxidationTimer);
-  if (vatBubbleTimer) clearInterval(vatBubbleTimer);
-
-  const surface = document.getElementById('vat-liquid-surface');
-  const rod = document.getElementById('vat-stirring-rod');
-  const froth = document.getElementById('vat-indigo-froth');
-  const oxygenVal = document.getElementById('vat-oxygen-val');
-  const stageLabel = document.getElementById('vat-stage-label');
-  const progressBar = document.getElementById('vat-progress-bar');
-  const instructionText = document.getElementById('vat-instruction-text');
-  const bubblesContainer = document.getElementById('vat-bubbles-container');
-
-  if (bubblesContainer) bubblesContainer.innerHTML = '';
-
-  if (surface) surface.style.backgroundColor = '#84cc16';
-  if (froth) froth.style.opacity = '0';
-  if (progressBar) progressBar.style.width = '10%';
-  if (oxygenVal) oxygenVal.textContent = '10%';
-  if (stageLabel) {
-    stageLabel.textContent = '🌿 階段一：厭氧還原態（黃綠色白靛）';
-    stageLabel.className = 'text-amber-400 font-bold';
-  }
-  if (instructionText) {
-    instructionText.textContent = '木棒劇烈攪拌中！正在將空氣強力注入發酵染液...';
-  }
-  if (rod) rod.classList.add('stirring-active');
-
-  if (activeXiaoRanController) activeXiaoRanController.setLiquidColor(0x84cc16);
-
-  vatBubbleTimer = setInterval(() => {
-    if (!bubblesContainer) return;
-    const b = document.createElement('div');
-    b.className = 'vat-bubble';
-    const sz = 8 + Math.random() * 14;
-    b.style.width = `${sz}px`;
-    b.style.height = `${sz}px`;
-    b.style.left = `${35 + Math.random() * 30}%`;
-    b.style.top = `${45 + Math.random() * 20}%`;
-    bubblesContainer.appendChild(b);
-    setTimeout(() => b.remove(), 1200);
-  }, 160);
-
-  let elapsed = 0;
-  const duration = 4500;
-  const step = 80;
-
-  vatOxidationTimer = setInterval(() => {
-    elapsed += step;
-    const progress = Math.min(1, elapsed / duration);
-    const oxygen = Math.round(10 + progress * 88);
-
-    if (oxygenVal) oxygenVal.textContent = `${oxygen}%`;
-    if (progressBar) progressBar.style.width = `${Math.round(10 + progress * 90)}%`;
-
-    if (surface) {
-      if (progress < 0.3) {
-        surface.style.backgroundColor = '#65a30d';
-      } else if (progress < 0.65) {
-        surface.style.backgroundColor = '#0d9488';
-        if (stageLabel) {
-          stageLabel.textContent = '🌀 階段二：溶氧劇烈翻騰（白靛分子氧化中）';
-          stageLabel.className = 'text-cyan-400 font-bold';
-        }
-      } else if (progress < 0.9) {
-        surface.style.backgroundColor = '#0284c7';
-      } else {
-        surface.style.backgroundColor = '#1e3a8a';
-        if (stageLabel) {
-          stageLabel.textContent = '✨ 階段三：氧化完成！生成純粹三峽深靛藍';
-          stageLabel.className = 'text-indigo-300 font-bold';
-        }
-      }
-    }
-
-    if (activeXiaoRanController) {
-      activeXiaoRanController.lerpLiquidColor(progress < 0.5 ? 0x0d9488 : 0x1e3a8a, 0.1);
-    }
-
-    if (progress >= 1) {
-      clearInterval(vatOxidationTimer);
-      clearInterval(vatBubbleTimer);
-      vatOxidationTimer = null;
-      vatBubbleTimer = null;
-
-      if (rod) rod.classList.remove('stirring-active');
-      if (froth) froth.style.opacity = '1';
-      if (instructionText) {
-        instructionText.textContent = '🎉 氧化變色大成功！染液已凝聚為璀璨靛青，表面盛開藍染之花！';
-      }
-
-      if (window.playIndigoChime) {
-        window.playIndigoChime(587.33);
-        setTimeout(() => window.playIndigoChime(784), 150);
-        setTimeout(() => window.playIndigoChime(987.77), 300);
-      }
-    }
-  }, step);
-}
-
-// ============================================================================
-// 10. 音效與圖卡說明彈窗
+// 9. 音效與圖卡說明彈窗
 // ============================================================================
 function initAudioInteractions() {
   document.querySelectorAll('button').forEach((btn) => {
