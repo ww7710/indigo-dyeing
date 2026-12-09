@@ -59,7 +59,7 @@ const QUIZ_QUESTIONS = [
   }
 ];
 
-// 結果資料庫 (包含專屬關鍵字與小染提示)
+// 結果資料庫 (包含專屬關鍵字與柯山菁提示)
 const QUIZ_RESULTS = {
   A: {
     type: "A",
@@ -72,7 +72,7 @@ const QUIZ_RESULTS = {
     keywords: ["#自由奔放", "#隨性優雅", "#打破框架", "#開盲盒般的驚喜"],
     personality: "你就像扎染一樣，隨性自由、不受拘束，且充滿創造力！你擁有極強的適應力與熱情，不喜歡被固定框架限制。在你身上總是能看見驚喜，朋友眼中的你就像開盲盒一樣，永遠充滿獨特魅力與新鮮感。",
     quote: "「解開繩圈的那一刻，就是你綻放獨一無二光的瞬間！」",
-    tip: "小染悄悄話：你的靈魂像三峽山嵐一樣無拘無束，勇敢活出屬於自己的專屬色澤吧！"
+    tip: "柯山菁悄悄話：你的靈魂像三峽山嵐一樣無拘無束，勇敢活出屬於自己的專屬色澤吧！"
   },
   B: {
     type: "B",
@@ -85,7 +85,7 @@ const QUIZ_RESULTS = {
     keywords: ["#精準典雅", "#條理分明", "#原則堅持", "#極致美學追求"],
     personality: "你就像夾染一樣，注重細節、邏輯清晰且極具原則感！你做事條理分明，對自我有嚴格的要求，給人無比的安全感與信任感。雖然表面看起來內斂冷靜，但其實內心對品質與美學有著極高且不妥協的堅持。",
     quote: "「在規則與條理中，你總能勾勒出最完美而穩定的圖騰。」",
-    tip: "小染悄悄話：你的自律與專注力非常耀眼，就像老街匠人對每一道工序的嚴謹執著！"
+    tip: "柯山菁悄悄話：你的自律與專注力非常耀眼，就像老街匠人對每一道工序的嚴謹執著！"
   },
   C: {
     type: "C",
@@ -98,7 +98,7 @@ const QUIZ_RESULTS = {
     keywords: ["#細緻溫柔", "#至真至純", "#共情同理", "#一針一線的溫度"],
     personality: "你就像縫染一樣，心思細膩、情感豐富且具備極大的同理心！你善於照顧身邊人的感受，注重生活中的小確幸與質感。你一針一線積累出的人生厚度，讓周遭的人都能感受到療癒與溫暖。",
     quote: "「耐心地付出，時間終會為你綻放出最細致繁複的花朵。」",
-    tip: "小染悄悄話：懂得溫柔待人是你的超能力，但也別忘了留一朵美麗的花給自己喔！"
+    tip: "柯山菁悄悄話：懂得溫柔待人是你的超能力，但也別忘了留一朵美麗的花給自己喔！"
   },
   D: {
     type: "D",
@@ -111,7 +111,7 @@ const QUIZ_RESULTS = {
     keywords: ["#游刃有餘", "#層次通達", "#深謀遠慮", "#歲月沉澱之美"],
     personality: "你就像段染一樣，深謀遠慮、富有遠見且極具美學品味！你明白萬事萬物皆需要時間的沉澱，不急於一時的成功。你善於在不同環境中找到自己的最佳定位，展現出多樣化且包容性極強的個人魅力。",
     quote: "「每一次的沉澱，都讓你的人生醞釀出更深邃美好的色彩。」",
-    tip: "小染悄悄話：不急於一時的爆發，你的深度就像層層浸染的深邃靛青，耐人尋味！"
+    tip: "柯山菁悄悄話：不急於一時的爆發，你的深度就像層層浸染的深邃靛青，耐人尋味！"
   }
 };
 
@@ -302,13 +302,13 @@ function renderDynamicIGCard(canvas, res) {
   ctx.lineWidth = 2;
   ctx.strokeRect(55, 55, W - 110, H - 110);
 
-  // 5. 頁首品牌標誌與小染專題標籤
+  // 5. 頁首品牌標誌與柯山菁專題標籤
   ctx.textAlign = 'center';
 
   // 頂部小標
   ctx.fillStyle = '#D5BDA0';
   ctx.font = 'bold 30px "Noto Sans TC", sans-serif';
-  ctx.fillText('🌿 三峽藍染 400 年 ✕ 虛擬代言人小染', W / 2, 130);
+  ctx.fillText('🌿 三峽藍染 400 年 ✕ 虛擬代言人柯山菁', W / 2, 130);
 
   // 主標題
   ctx.fillStyle = '#F7F1E7';
@@ -374,7 +374,7 @@ function renderDynamicIGCard(canvas, res) {
   ctx.font = '600 32px "Noto Sans TC", sans-serif';
   ctx.fillText(`🌿 本命植物：${res.plant}    |    🎨 幸運色：${res.colorName}`, W / 2, 990);
 
-  // 11. 心靈寄語與小染悄悄話 (重點醒目區塊)
+  // 11. 心靈寄語與柯山菁悄悄話 (重點醒目區塊)
   ctx.fillStyle = '#C77E63';
   ctx.font = 'italic bold 36px "DM Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
   ctx.fillText(res.quote, W / 2, 1070);
@@ -384,7 +384,7 @@ function renderDynamicIGCard(canvas, res) {
   ctx.font = '400 28px "DM Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
   wrapText(ctx, res.personality, W / 2, 1140, 780, 44);
 
-  // 13. 小染叮嚀小氣泡
+  // 13. 柯山菁叮嚀小氣泡
   ctx.save();
   ctx.fillStyle = 'rgba(213, 189, 160, 0.25)';
   ctx.roundRect(140, 1420, 800, 160, 24);
@@ -396,7 +396,7 @@ function renderDynamicIGCard(canvas, res) {
 
   ctx.fillStyle = '#254A64';
   ctx.font = 'bold 28px "DM Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-  ctx.fillText('✨ 小染悄悄話：', W / 2, 1465);
+  ctx.fillText('✨ 柯山菁悄悄話：', W / 2, 1465);
 
   ctx.fillStyle = '#1E2D3B';
   ctx.font = '500 25px "DM Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
@@ -405,7 +405,7 @@ function renderDynamicIGCard(canvas, res) {
   // 14. 底部引流與驗證資訊
   ctx.fillStyle = '#D5BDA0';
   ctx.font = 'bold 26px "DM Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-  ctx.fillText('#三峽藍染  #花紋心理學  #小染的湛藍魔法  #綠色工藝  #SDGs11_4', W / 2, 1720);
+  ctx.fillText('#三峽藍染  #花紋心理學  #柯山菁的湛藍魔法  #綠色工藝  #SDGs11_4', W / 2, 1720);
 
   ctx.fillStyle = '#F7F1E7';
   ctx.font = 'bold 30px "DM Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif';

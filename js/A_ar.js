@@ -1,10 +1,10 @@
 /**
- * 三峽藍染 400 年：小染帶你遊三峽 ── 真實 WebAR 圖像辨識與 3D VRM 導覽系統
+ * 三峽藍染 400 年：柯山菁帶你遊三峽 ── 真實 WebAR 圖像辨識與 3D VRM 導覽系統
  * 核心架構：
  * 1. MindAR (mindar-image-three v1.2.5) 實體圖卡特徵點追蹤引擎（一對一載入 .mind 特徵檔）
  * 2. Three.js (v0.160.0) + @pixiv/three-vrm (v3.3.3) 載入 ./AR素材/IP.vrm 虛擬主理人模型
  * 3. @pixiv/three-vrm-animation (v3.3.3) 串接 .vrma 動作檔（含缺檔 try/catch 安全降級骨架姿態與 SpringBone 物理更新）
- * 4. 螢幕空間 HUD 自適應構圖（FOV 動態計算，保持小染穩定站立於畫面右下方導覽而不受手持抖動干擾）
+ * 4. 螢幕空間 HUD 自適應構圖（FOV 動態計算，保持柯山菁穩定站立於畫面右下方導覽而不受手持抖動干擾）
  * 5. 三大地標專屬互動（老街山牆小知識、百年染缸攪缸氧化模擬器、三峽染工坊五大技法）
  * 6. 1080x1440 AR 實境明信片即時合圖下載（相機視訊 + 強制同步 WebGL 3D 畫面合成）
  */
@@ -49,7 +49,7 @@ const MARKERS_DB = {
     file: './AR素材/ar_marker_street.jpg',
     fallbackFile: 'images/ar/marker_street.jpg',
     desc: '清代三峽染業極盛時期，民權街上匯聚數十家染坊，立面山牆至今仍完好保留著「染」、「布」等精美商號刻字泥塑，是全台保存最完整的商業染坊老街！',
-    dialog: '歡迎來到三峽民權老街！看看兩旁的紅磚圓拱廊，當年每一棟巴洛克與閩南揉合的山牆下，都是名震北台灣的染布世家喔！✨',
+    dialog: '歡迎來到三峽民權老街！快抬頭看看這排紅磚圓拱廊——百年前這條街上可是染布名店林立，每棟華麗山牆裡都藏著當年的「商業密碼」喔！✨',
     actionLabel: '🏛️ 探索老街山牆立面特色',
     targetNotes: '特徵檔：ar_marker_street.mind · 巴洛克風立面山牆、紅磚牌樓拱門',
     hudData: {
@@ -68,8 +68,8 @@ const MARKERS_DB = {
     file: './AR素材/ar_marker_pot.jpg',
     fallbackFile: 'images/ar/marker_pot.jpg',
     desc: '沈睡於老街巷弄地底下的百年陶缸與沉澱石槽，是見證北台灣天然發酵染色的活古蹟！透過微生物還原與空氣氧化，成就獨一無二的湛藍魔法。',
-    dialog: '快看！這就是古老的大陶缸！缸裡的藍草還原液其實是「黃綠色」的喔！一旦接觸空氣中的氧氣，就會迅速聚合成深邃的「靛藍」！🧪',
-    actionLabel: '🧪 啟動攪缸氧化變色模擬器',
+    dialog: '快湊近看這口百年大陶缸！猜猜看，缸裡的藍草染液一開始其實是「黃綠色」的？只要遇見空氣中的氧氣，就會瞬間施展變色魔法變成深邃靛藍！',
+    actionLabel: '啟動攪缸氧化變色模擬器',
     targetNotes: '特徵檔：ar_marker_pot.mind · 巨大陶製染缸口、沉澱石槽、發酵沫',
     hudData: {
       location: '老街歷史巷弄古染坊遺址',
@@ -87,8 +87,8 @@ const MARKERS_DB = {
     file: './AR素材/ar_marker_workshop.jpg',
     fallbackFile: 'images/ar/marker_workshop.jpg',
     desc: '三峽在地藍染復育的心臟！由三角湧文化協進會推動，結合在地匠人與現代青年設計，提供扎染、夾染、型染等生活織品體驗與文創展售。',
-    dialog: '到了到了！三峽染工坊就是小染最常出沒的基地啦！工坊裡有五大經典防染技法，等一下一定要親手染一條屬於自己的方巾喔！🌸',
-    actionLabel: '🧵 飄揚三峽藍染五大技法',
+    dialog: '歡迎來到我的秘密基地「三峽染工坊」！這裡傳承了最道地的藍染五大技法，同樣一塊白布，用不同綁法就能染出千變萬化的星空與花紋喔！',
+    actionLabel: '飄揚三峽藍染五大技法',
     targetNotes: '特徵檔：ar_marker_workshop.mind · 工坊迎賓木匾、懸掛藍染布幔',
     hudData: {
       location: '新北市三峽區中山路 20 號',
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAudioInteractions();
   initGuideModals();
 
-  // 初始化地標文案（預設為街景標記，且小染保持隱藏待機）
+  // 初始化地標文案（預設為街景標記，且柯山菁保持隱藏待機）
   switchMarker('street', { keepCameraState: false });
 
   // 建立輕量待機 WebGL 環境（預載 ./AR素材/IP.vrm 並確保預設 visible = false，點擊「開啟實景相機」後無縫切換至 MindAR）
@@ -149,7 +149,7 @@ function createXiaoRanController(targetScene, targetCamera) {
   rimLight.position.set(-2.0, 1.5, -1.5);
   targetScene.add(hemiLight, dirLight, rimLight);
 
-  // 小染螢幕空間固定群組（直接掛載於 scene，不掛於 marker anchor 以避免手持抖動）
+  // 柯山菁螢幕空間固定群組（直接掛載於 scene，不掛於 marker anchor 以避免手持抖動）
   const avatarGroup = new THREE.Group();
   avatarGroup.name = 'XiaoRanScreenAnchorGroup';
   avatarGroup.visible = false; // 重要：未偵測到真實圖卡前絕對隱藏
@@ -221,7 +221,7 @@ function createXiaoRanController(targetScene, targetCamera) {
       modelHolder.scale.setScalar(baseNormalizeFactor);
       modelHolder.add(vrm.scene);
 
-      // 讓小染站立於右下方並微向畫面中央（標記圖卡區）側身引導視線
+      // 讓柯山菁站立於右下方並微向畫面中央（標記圖卡區）側身引導視線
       avatarGroup.rotation.y = -0.22;
 
       mixer = new THREE.AnimationMixer(vrm.scene);
@@ -799,7 +799,7 @@ async function startMindAR(markerId) {
     const initialTargetIndex = Number.isInteger(marker.mindTargetIndex) ? marker.mindTargetIndex : 0;
     activeAnchor = bindMindARAnchor(localInstance, marker, initialTargetIndex, sessionToken);
 
-    // 載入小染 ./AR素材/IP.vrm 進入此實景場景（初始保持 hidden）
+    // 載入柯山菁 ./AR素材/IP.vrm 進入此實景場景（初始保持 hidden）
     localController = createXiaoRanController(scene, camera);
     activeXiaoRanController = localController;
 
@@ -991,7 +991,7 @@ function handleTargetFound(marker) {
   AR_STATE.isTracking = true;
   AR_STATE.hasDetectedInSession = true;
 
-  // 1. 顯示小染模型並依序播放 greeting -> pointing
+  // 1. 顯示柯山菁模型並依序播放 greeting -> pointing
   if (activeXiaoRanController) {
     activeXiaoRanController.setVisibleState(true);
     activeXiaoRanController.playAction('greeting');
@@ -1037,7 +1037,7 @@ function handleTargetLost(marker) {
   const activeMarker = marker || MARKERS_DB[AR_STATE.activeMarker];
   AR_STATE.isTargetPresent = false;
 
-  // 若使用者已啟動「鎖定當前導覽畫面」，則保留小染與現有對白不隱藏
+  // 若使用者已啟動「鎖定當前導覽畫面」，則保留柯山菁與現有對白不隱藏
   if (AR_STATE.isScreenLocked) {
     const lockStatus = document.getElementById('ar-lock-status');
     if (lockStatus) {
@@ -1077,10 +1077,10 @@ function handleTargetLost(marker) {
     dialogIndicator.classList.add('bg-amber-400');
   }
   if (dialogTitle) {
-    dialogTitle.textContent = '✨ 虛擬主理人 柯山菁 等待追蹤中';
+    dialogTitle.textContent = '✨ 柯山菁正在尋找圖卡中…';
   }
   if (dialogText) {
-    dialogText.textContent = `圖卡已移出畫面，請重新對準標記卡（${activeMarker?.name || ''}），小染會馬上回來繼續為您導覽！`;
+    dialogText.textContent = `哎呀，圖卡跑出鏡頭外囉！只要把鏡頭重新對準【${activeMarker?.name || '地標圖卡'}】，我就會立刻回來繼續陪你逛！`;
   }
 
   updateLockButtonUI();
@@ -1095,7 +1095,7 @@ function initLockFrameButton() {
     if (!AR_STATE.isTracking && !AR_STATE.isScreenLocked) {
       const dialogText = document.getElementById('ar-dialog-text');
       if (dialogText) {
-        dialogText.textContent = '請先開啟實景相機並對準標記圖卡，待偵測成功、柯山菁現身後，即可點擊此按鈕鎖定畫面喔！🔒';
+        dialogText.textContent = '先別急～請先開啟相機並對準地標圖卡，等柯山菁跳出來和你打招呼後，就能按這顆鈕把畫面定格拍美照囉！';
       }
       highlightDialogueBox();
       if (window.playIndigoChime) window.playIndigoChime(440);
@@ -1113,7 +1113,7 @@ function initLockFrameButton() {
       }
       if (window.playIndigoChime) window.playIndigoChime(880);
     } else {
-      // 解除鎖定時，若實體圖卡已經離開鏡頭則立即隱藏小染回歸掃描
+      // 解除鎖定時，若實體圖卡已經離開鏡頭則立即隱藏柯山菁回歸掃描
       if (!AR_STATE.isTargetPresent) {
         handleTargetLost(MARKERS_DB[AR_STATE.activeMarker]);
       } else {
@@ -1225,7 +1225,7 @@ function resetTrackingReticleToStandby(markerName) {
     dialogIndicator.classList.add('bg-amber-400');
   }
   if (dialogTitle) {
-    dialogTitle.textContent = '✨ 虛擬主理人 柯山菁 AR 空間待機中';
+    dialogTitle.textContent = '✨ 藍染主理人・柯山菁 等待出發中';
   }
 }
 
@@ -1290,7 +1290,7 @@ async function switchMarker(markerId, options = { keepCameraState: true }) {
   if (descEl) descEl.textContent = marker.desc;
   if (notesEl) notesEl.textContent = marker.targetNotes;
   if (dialogEl) {
-    dialogEl.textContent = `已切換追蹤目標為【${marker.name}】（特徵檔：${marker.mindTarget}）。請對準對應圖卡進行掃描，小染就會立刻現身為您導覽！✨`;
+    dialogEl.textContent = `準備好探索【${marker.name}】了嗎？快把鏡頭對準這張圖卡，柯山菁馬上現身帶你揭開它的故事！✨`;
   }
   if (actionBtn) {
     actionBtn.innerHTML = `<span>${marker.actionLabel}</span>`;
@@ -1327,7 +1327,7 @@ function triggerSpecialAction() {
 
   if (markerId === 'street') {
     if (dialogEl) {
-      dialogEl.textContent = '【老街建築小知識】看到牌樓頂端的山牆泥塑嗎？「染」字代表染布作坊，「布」字代表匹布商行，這可是百年前最潮的實體招牌喔！🏛️';
+      dialogEl.textContent = '【老街尋寶圖】看到牌樓最頂端的立體泥塑了嗎？刻著「染」字代表染布作坊，「布」字代表布匹商行——這可是百年前最霸氣的立體招牌呢！';
     }
     highlightDialogueBox();
     if (window.playIndigoChime) window.playIndigoChime(784);
@@ -1335,7 +1335,7 @@ function triggerSpecialAction() {
     openVatSimulator();
   } else {
     if (dialogEl) {
-      dialogEl.textContent = '【五大防染工法】扎染（自由波紋）、夾染（幾何對稱）、縫染（細緻花草）、段染（漸變墨韻）、型染（精緻版畫）！你最喜歡哪一種呢？🌸';
+      dialogEl.textContent = '【【藍染五魔法】隨性浪漫的「扎染」、對稱幾何的「夾染」、細膩刺繡感的「縫染」、水墨漸層的「段染」，還有像版畫一樣精緻的「型染」——你最想親手做哪一種呢？';
     }
     highlightDialogueBox();
     if (window.playIndigoChime) window.playIndigoChime(880);
@@ -1414,13 +1414,13 @@ function initSnapshotFeature() {
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 44px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('📱 小染帶你遊三峽 · AR 實境打卡紀實', 540, 125);
+    ctx.fillText('📱 柯山菁帶你遊三峽 · AR 實境打卡紀實', 540, 125);
 
     ctx.fillStyle = '#D5BDA0';
     ctx.font = '500 28px "Noto Sans TC", sans-serif';
     ctx.fillText(`空間辨識地標：【 ${marker.name} 】`, 540, 185);
 
-    // 若小染尚未在實景畫面上出現，補上紀念章徽角圖案
+    // 若柯山菁尚未在實景畫面上出現，補上紀念章徽角圖案
     if (!AR_STATE.isTracking) {
       const avatarImg = new Image();
       avatarImg.crossOrigin = 'anonymous';
@@ -1461,7 +1461,7 @@ function finishAndDownloadPostcard(canvas) {
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 32px "Noto Sans TC", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('三峽藍染 400 年 ✕ 虛擬代言人小染 AR 導覽', 95, 1215);
+  ctx.fillText('三峽藍染 400 年 ✕ 虛擬代言人柯山菁 AR 導覽', 95, 1215);
 
   ctx.fillStyle = '#D5BDA0';
   ctx.font = '22px "Noto Sans TC", sans-serif';
@@ -1473,7 +1473,7 @@ function finishAndDownloadPostcard(canvas) {
   ctx.fillText(`打卡日期：${today} ｜ WebAR 實境認證`, 95, 1310);
 
   const link = document.createElement('a');
-  link.download = `三峽藍染_小染AR實境拍貼_${Date.now()}.png`;
+  link.download = `三峽藍染_柯山菁AR實境拍貼_${Date.now()}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
@@ -1495,7 +1495,7 @@ function initVatSimulator() {
       closeVatSimulator();
       const dialogEl = document.getElementById('ar-dialog-text');
       if (dialogEl) {
-        dialogEl.textContent = '太棒了！你剛剛成功完成了三峽傳統「攪缸」！經由木棒劇烈翻攪注入氧氣，黃綠色的白靛液迅速氧化凝聚為燦爛純粹的深邃靛藍，表面的「藍染之花」就是發酵大成功的最佳象徵！✨';
+        dialogEl.textContent = '太厲害了！你完美掌握了三峽傳統「攪缸」秘訣！隨著木棒翻攪注入滿滿氧氣，染液表面浮出的這層綿密「藍染之花」，就是染缸活力滿分的最佳證明喔！✨';
       }
       highlightDialogueBox();
     });
