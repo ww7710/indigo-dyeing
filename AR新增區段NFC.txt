@@ -1,0 +1,378 @@
+<section class="indigo-mission">
+
+<style>
+/* ==================================
+   藍染尋寶大作戰｜獨立互動區段
+================================== */
+
+.indigo-mission {
+  --cream: #fff0d5;
+  --beige: #d5bda0;
+  --green: #7a9a76;
+  --blue: #055c9d;
+  --dark: #203246;
+  --gray: #77766f;
+
+  width: 100%;
+  padding: clamp(55px, 7vw, 100px) 5%;
+  background: var(--cream);
+  color: var(--dark);
+  font-family:
+    "Noto Sans TC",
+    "Microsoft JhengHei",
+    sans-serif;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.indigo-mission * {
+  box-sizing: border-box;
+}
+
+.im-container {
+  max-width: 1250px;
+  width: 100%;
+  margin: auto;
+}
+
+/* ==================================
+   標題區
+================================== */
+
+.im-header {
+  text-align: center;
+  margin-bottom: clamp(45px, 5vw, 75px);
+}
+
+.im-title {
+  font-size: clamp(29px, 5.3vw, 76px);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 1px;
+  color: var(--dark);
+  margin: 0;
+}
+
+.im-title .im-highlight {
+  color: #75978f;
+}
+
+.im-subtitle {
+  font-size: clamp(19px, 3vw, 44px);
+  font-weight: 400;
+  color: var(--gray);
+  margin: 18px 0 0;
+  line-height: 1.5;
+}
+
+/* ==================================
+   三階段任務區
+================================== */
+
+.im-stages {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 3.5vw, 48px);
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+/* 單一階段 */
+.im-stage {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 30px;
+  width: 86%;
+}
+
+/* 交錯排列 */
+.im-stage:nth-child(2) {
+  margin-left: auto;
+  grid-template-columns: 1fr 150px;
+}
+
+.im-stage:nth-child(2) .im-label {
+  order: 2;
+}
+
+.im-stage:nth-child(2) .im-description {
+  order: 1;
+}
+
+/* 階段標籤 */
+.im-label {
+  min-height: 150px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 15px 8px;
+  color: #ffffff;
+  transition: transform .3s ease;
+}
+
+.im-stage:hover .im-label {
+  transform: translateY(-5px);
+}
+
+.im-stage:nth-child(1) .im-label,
+.im-stage:nth-child(3) .im-label {
+  background: var(--beige);
+}
+
+.im-stage:nth-child(2) .im-label {
+  background: var(--green);
+}
+
+.im-stage-number {
+  font-family: Arial, sans-serif;
+  font-size: clamp(23px, 2.5vw, 32px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.im-stage-name {
+  font-size: clamp(21px, 2.3vw, 30px);
+  font-weight: 600;
+  margin-top: 8px;
+  white-space: nowrap;
+}
+
+/* 階段說明 */
+.im-description {
+  font-size: clamp(17px, 1.8vw, 27px);
+  line-height: 1.75;
+  color: #222222;
+  font-weight: 400;
+  text-align: justify;
+}
+
+.im-description strong {
+  color: var(--blue);
+  font-weight: 800;
+}
+
+/* ==================================
+   裝飾元素
+================================== */
+
+.im-decoration {
+  position: absolute;
+  pointer-events: none;
+  opacity: .35;
+}
+
+.im-section-inner {
+  position: relative;
+}
+
+/* ==================================
+   響應式：平板
+================================== */
+
+@media (max-width: 850px) {
+
+  .indigo-mission {
+    padding: 55px 5%;
+  }
+
+  .im-stage {
+    width: 94%;
+    grid-template-columns: 125px 1fr;
+    gap: 22px;
+  }
+
+  .im-stage:nth-child(2) {
+    grid-template-columns: 1fr 125px;
+  }
+
+  .im-label {
+    min-height: 125px;
+  }
+
+  .im-description {
+    font-size: 17px;
+  }
+}
+
+/* ==================================
+   響應式：手機
+================================== */
+
+@media (max-width: 580px) {
+
+  .indigo-mission {
+    padding: 45px 20px 55px;
+  }
+
+  .im-header {
+    margin-bottom: 40px;
+  }
+
+  .im-title {
+    font-size: 32px;
+    line-height: 1.5;
+  }
+
+  .im-subtitle {
+    font-size: 19px;
+    margin-top: 12px;
+  }
+
+  .im-stages {
+    gap: 28px;
+  }
+
+  .im-stage,
+  .im-stage:nth-child(2) {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin: 0;
+  }
+
+  .im-stage:nth-child(2) .im-label,
+  .im-stage:nth-child(2) .im-description {
+    order: initial;
+  }
+
+  .im-label {
+    min-height: 90px;
+    width: 100%;
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .im-stage-number {
+    font-size: 23px;
+  }
+
+  .im-stage-name {
+    font-size: 22px;
+    margin-top: 3px;
+  }
+
+  .im-description {
+    font-size: 16px;
+    line-height: 1.9;
+    padding: 0 5px;
+  }
+}
+
+/* 減少動態效果 */
+@media (prefers-reduced-motion: reduce) {
+  .im-label {
+    transition: none;
+  }
+}
+</style>
+
+
+<div class="im-container">
+
+  <!-- 標題 -->
+  <header class="im-header">
+
+    <h2 class="im-title">
+      展場限定・
+      <span class="im-highlight">O2O 實體互動挑戰</span>
+    </h2>
+
+    <p class="im-subtitle">
+      藍染尋寶大作戰：集章解鎖職人好禮！
+    </p>
+
+  </header>
+
+
+  <!-- 三階段任務 -->
+  <div class="im-stages">
+
+    <!-- STAGE 01 -->
+    <article class="im-stage">
+
+      <div class="im-label">
+
+        <span class="im-stage-number">
+          STAGE 01
+        </span>
+
+        <span class="im-stage-name">
+          尋找線索
+        </span>
+
+      </div>
+
+      <div class="im-description">
+
+        開啟手機 NFC 功能，將手機背面輕碰展板上的
+        <strong>三個地標</strong>
+        感應區，瞬間喚醒 3D 柯山菁！
+
+      </div>
+
+    </article>
+
+
+    <!-- STAGE 02 -->
+    <article class="im-stage">
+
+      <div class="im-label">
+
+        <span class="im-stage-number">
+          STAGE 02
+        </span>
+
+        <span class="im-stage-name">
+          解鎖奧秘
+        </span>
+
+      </div>
+
+      <div class="im-description">
+
+        完成三個地標的實景 AR 互動，見證
+        <strong>「染缸氧化變色」與「五大防染技法」</strong>，
+        點亮全部 3 枚靛藍印章。
+
+      </div>
+
+    </article>
+
+
+    <!-- STAGE 03 -->
+    <article class="im-stage">
+
+      <div class="im-label">
+
+        <span class="im-stage-number">
+          STAGE 03
+        </span>
+
+        <span class="im-stage-name">
+          榮耀兌換
+        </span>
+
+      </div>
+
+      <div class="im-description">
+
+        集滿印章解鎖
+        <strong>「三峽藍染探索達人兌換券」</strong>，
+        向現場工作人員出示畫面，即可帶走限量柯山菁明信片或文創書籤！
+
+      </div>
+
+    </article>
+
+  </div>
+
+</div>
+
+</section>

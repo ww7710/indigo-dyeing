@@ -120,6 +120,7 @@ let greetingFallbackTimer = null;
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
   initCameraControls();
+  initFullscreenControl();
   initLockFrameButton();
   initMarkerSelector();
   initSnapshotFeature();
@@ -136,6 +137,72 @@ document.addEventListener('DOMContentLoaded', () => {
     disposeAllEngines();
   });
 });
+
+// ============================================================================
+// 2.1 AR 全螢幕切換與容器尺寸自適應監聽（確保直向／橫向手機皆無變形或裁切異常）
+// ============================================================================
+let stageResizeObserver = null;
+
+function initFullscreenControl() {
+  const stageEl = document.getElementById('ar-stage-viewport');
+  const fsBtn = document.getElementById('btn-fullscreen-ar');
+  const fsBtnText = document.getElementById('btn-fullscreen-ar-text');
+  const exitBtn = document.getElementById('btn-exit-fullscreen-ar');
+
+  const syncStageDimensions = () => {
+    handleStandbyResize();
+    if (mindarThreeInstance && AR_STATE.isCameraActive && typeof mindarThreeInstance.resize === 'function') {
+      try {
+        mindarThreeInstance.resize();
+        applyMindARLayerOrder(mindarThreeInstance);
+      } catch (_) {}
+    }
+  };
+
+  if (stageEl && typeof ResizeObserver !== 'undefined') {
+    stageResizeObserver = new ResizeObserver(() => {
+      syncStageDimensions();
+    });
+    stageResizeObserver.observe(stageEl);
+  }
+
+  const setFullscreenState = (enable) => {
+    if (!stageEl) return;
+    stageEl.classList.toggle('ar-stage-fullscreen', enable);
+    document.body.classList.toggle('ar-fullscreen-active', enable);
+
+    if (exitBtn) {
+      exitBtn.classList.toggle('hidden', !enable);
+      exitBtn.classList.toggle('flex', enable);
+    }
+    if (fsBtnText) {
+      fsBtnText.textContent = enable ? '退出全螢幕' : '全螢幕 AR';
+    }
+
+    if (window.playIndigoChime) window.playIndigoChime(enable ? 784 : 587.33);
+    requestAnimationFrame(() => {
+      syncStageDimensions();
+      setTimeout(syncStageDimensions, 180);
+    });
+  };
+
+  if (fsBtn) {
+    fsBtn.addEventListener('click', () => {
+      const nextState = !stageEl?.classList.contains('ar-stage-fullscreen');
+      setFullscreenState(nextState);
+    });
+  }
+
+  if (exitBtn) {
+    exitBtn.addEventListener('click', () => setFullscreenState(false));
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && stageEl?.classList.contains('ar-stage-fullscreen')) {
+      setFullscreenState(false);
+    }
+  });
+}
 
 // ============================================================================
 // 3. 3D 角色控制器：./AR素材/IP.vrm + .vrma 載入、Screen-Space 站位與物理更新
@@ -804,12 +871,17 @@ function createXiaoRanController(targetScene, targetCamera) {
       vatGroup.visible = shouldShowCulturalEffects && AR_STATE.activeMarker === 'pot';
       if (vatGroup.visible) {
         updateFiveStageVatProps(safeDelta, elapsed);
+        const aspect = targetCamera?.aspect || (16 / 9);
+        const fovRad = THREE.MathUtils.degToRad(targetCamera?.fov || 45);
+        const halfH = propDist * Math.tan(fovRad / 2);
+        const halfW = halfH * aspect;
+        const portraitScaleAdj = aspect < 1 ? Math.max(0.58, aspect * 0.92) : 1;
         const tiltLiftY = vatAnim.tiltProgress * 0.16;
         const tiltPushZ = vatAnim.tiltProgress * 0.35;
         const bobY = vatAnim.isRunning ? 0 : Math.sin(elapsed * 1.4) * 0.022;
-        vatGroup.scale.setScalar(propScale * (1 + vatAnim.tiltProgress * 0.14));
+        vatGroup.scale.setScalar(propScale * portraitScaleAdj * (1 + vatAnim.tiltProgress * 0.14));
         vatGroup.position.set(
-          -0.68 * propScale,
+          aspect < 1 ? -halfW * 0.38 : -0.68 * propScale,
           (-0.34 + tiltLiftY + bobY) * propScale,
           -(propDist - tiltPushZ * propScale)
         );
@@ -1178,6 +1250,7 @@ function applyMindARLayerOrder(instance) {
   if (!instance) return;
   if (instance.video) {
     instance.video.style.zIndex = '1';
+    instance.video.style.objectFit = 'cover';
   }
   if (instance.cssRenderer && instance.cssRenderer.domElement) {
     instance.cssRenderer.domElement.style.zIndex = '12';

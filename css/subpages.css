@@ -558,3 +558,69 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
     font-size: 0.875rem;
   }
 }
+
+/* --------------------------------------------------------------------------
+   8. WebAR 實境舞台行動版 RWD 與一鍵全螢幕模式 (WebAR Mobile & Fullscreen)
+   -------------------------------------------------------------------------- */
+/* 覆蓋 Tailwind Preflight 對 video/canvas 的 max-width: 100%，確保 MindAR 與 Three.js 等比裁切不變形 */
+#ar-three-container video {
+  max-width: none;
+  object-fit: cover;
+}
+
+#ar-three-container canvas {
+  max-width: none;
+  display: block;
+}
+
+/* 一鍵切換全螢幕 AR 模式：解除父層 glass-card 的 backdrop-filter/transform 以免限縮 fixed 座標與層級 */
+body.ar-fullscreen-active {
+  overflow: hidden !important;
+}
+
+body.ar-fullscreen-active .navbar,
+body.ar-fullscreen-active #xiaoran-floating-widget {
+  display: none !important;
+}
+
+body.ar-fullscreen-active .glass-card,
+body.ar-fullscreen-active .glass-card:hover {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+#ar-stage-viewport.ar-stage-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  z-index: 2000 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+
+body.ar-fullscreen-active #ar-dialog-box {
+  right: 7.5rem !important;
+}
+
+/* 手機版（< 768px）：放大 AR 鏡頭可視比例至 65vh~70vh，並縮小頂部提示橫幅與底部按鈕避免遮擋 */
+@media (max-width: 767.98px) {
+  #ar-stage-viewport {
+    min-height: 66vh;
+    min-height: 66dvh;
+    height: 68dvh;
+    max-height: 76vh;
+  }
+
+  #ar-dialog-box {
+    background-color: rgba(255, 255, 255, 0.86);
+    max-height: 19dvh;
+    overflow-y: auto;
+  }
+}

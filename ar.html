@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-TW" class="scroll-smooth">
   <head>
     <!-- ========== 網頁標頭設定與樣式載入 開始 ========== -->
@@ -214,6 +214,14 @@
                 <span class="hidden sm:inline">翻轉鏡頭</span>
               </button>
               <button
+                id="btn-fullscreen-ar"
+                class="px-3.5 py-1.5 rounded-xl bg-brand-secondary hover:opacity-90 text-white text-xs font-bold transition shadow flex items-center gap-1.5 active:scale-95"
+                title="一鍵切換全螢幕 AR 掃描視野"
+              >
+                <svg class="inline-svg-icon" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1zM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5M.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5"/></svg>
+                <span id="btn-fullscreen-ar-text">全螢幕 AR</span>
+              </button>
+              <button
                 id="btn-open-markers-modal"
                 class="px-3.5 py-1.5 rounded-xl bg-brand-sky/30 hover:bg-brand-sky/60 text-brand-dark text-xs font-bold transition border border-brand-lavender flex items-center gap-1 active:scale-95"
               >
@@ -223,20 +231,30 @@
             </div>
           </div>
 
-          <!-- AR 舞台核心視窗 (The AR Stage) -->
-          <div class="relative w-full aspect-[4/3] sm:aspect-[16/9] rounded-2xl overflow-hidden border-4 border-white shadow-2xl bg-slate-950 flex items-center justify-center">
-            
-            <!-- 視訊圖層 1：MindAR 待機引導遮罩 (開啟相機後自動隱藏) -->
+          <!-- AR 舞台核心視窗 (The AR Stage：手機版放大至 66vh~68dvh 並支援全螢幕切換) -->
+          <div id="ar-stage-viewport" class="relative w-full min-h-[66vh] h-[68dvh] md:min-h-0 md:h-auto md:aspect-[16/9] rounded-2xl overflow-hidden border-2 md:border-4 border-white shadow-2xl bg-slate-950 flex items-center justify-center">
+            <!-- 全螢幕模式專屬浮動退出鈕（平時隱藏） -->
+            <button
+              id="btn-exit-fullscreen-ar"
+              type="button"
+              class="hidden absolute top-2.5 right-2.5 md:top-5 md:right-5 z-30 px-3 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-bold border border-white/30 backdrop-blur-md shadow-lg items-center gap-1.5 active:scale-95"
+              title="退出全螢幕 AR 模式"
+            >
+              <svg class="inline-svg-icon" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5m5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5M0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5m10 1a1.5 1.5 0 0 1 1.5-1.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0z"/></svg>
+              <span>退出全螢幕</span>
+            </button>
+
+            <!-- 視訊圖層 1：MindAR 待機引導遮罩 (開啟相機後自動隱藏；層級高於待機瞄準框以免文字重疊) -->
             <div
               id="ar-standby-overlay"
-              class="absolute inset-0 w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-brand-dark/90 flex flex-col items-center justify-center p-6 text-center z-[2] transition-opacity duration-500"
+              class="absolute inset-0 w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-brand-dark/90 flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 transition-opacity duration-500"
             >
-              <div class="max-w-md space-y-3 bg-slate-900/75 border border-brand-lavender/30 rounded-2xl p-5 backdrop-blur-md shadow-xl">
-                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-brand-deep/40 text-brand-sky border border-brand-sky/30 mx-auto">
-                  <svg class="inline-svg-icon" width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/><path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/></svg>
+              <div class="max-w-xs sm:max-w-md space-y-2.5 sm:space-y-3 bg-slate-900/85 border border-brand-lavender/30 rounded-2xl p-4 sm:p-5 backdrop-blur-md shadow-xl mt-10 md:mt-0">
+                <div class="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-brand-deep/40 text-brand-sky border border-brand-sky/30 mx-auto">
+                  <svg class="inline-svg-icon" width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/><path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/></svg>
                 </div>
-                <p id="ar-standby-title" class="text-sm sm:text-base font-bold text-white">實景 WebAR 圖像追蹤已就緒</p>
-                <p id="ar-standby-desc" class="text-xs text-slate-300 leading-relaxed">
+                <p id="ar-standby-title" class="text-xs sm:text-base font-bold text-white">實景 WebAR 圖像追蹤已就緒</p>
+                <p id="ar-standby-desc" class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
                   請點擊上方 <span class="text-amber-300 font-bold">「開啟實景相機」</span> 授權攝影機權限，並將鏡頭對準下方對應地標的實體或螢幕圖卡，偵測成功後導覽員柯山菁將即時現身。
                 </p>
               </div>
@@ -246,7 +264,7 @@
             <div id="ar-three-container" class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none"></div>
 
             <!-- 視訊圖層 3：電腦視覺 HUD 鎖定器與光學瞄準線 (CV Tracking Reticle) -->
-            <div id="ar-tracking-reticle" class="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-2xl border-2 border-dashed border-amber-400/60 animate-pulse pointer-events-none z-10 transition-all duration-300 flex flex-col items-center justify-center gap-3">
+            <div id="ar-tracking-reticle" class="absolute w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-2xl border-2 border-dashed border-amber-400/60 animate-pulse pointer-events-none z-10 transition-all duration-300 flex flex-col items-center justify-center gap-2.5 sm:gap-3">
               <!-- 瞄準框四角托架 -->
               <div class="hud-bracket -top-1 -left-1 border-t-4 border-l-4"></div>
               <div class="hud-bracket -top-1 -right-1 border-t-4 border-r-4"></div>
@@ -257,54 +275,54 @@
               <div class="ar-scan-line"></div>
 
               <!-- 中心十字準星 -->
-              <div class="w-4 h-4 border border-brand-sky rounded-full opacity-60"></div>
+              <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 border border-brand-sky rounded-full opacity-60"></div>
 
               <!-- 待機引導提示 (Standby Guide Tag) -->
-              <div id="reticle-standby-text" class="text-amber-300 text-[11px] sm:text-xs font-bold text-center bg-slate-950/80 px-3 py-1.5 rounded-lg border border-amber-400/40 backdrop-blur-sm pointer-events-none transition-all shadow-lg flex items-center gap-1.5">
-                <svg class="inline-svg-icon animate-pulse" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v3a.5.5 0 0 1-1 0v-3A1.5 1.5 0 0 1 1.5 0h3a.5.5 0 0 1 0 1zM11 .5a.5.5 0 0 1 .5-.5h3A1.5 1.5 0 0 1 16 1.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 1-.5-.5M.5 11a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 1 0 1h-3A1.5 1.5 0 0 1 0 14.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a.5.5 0 0 1 0-1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 .5-.5M3 4.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0z"/></svg>
-                <span>請將鏡頭對準實體圖卡進行掃描</span>
+              <div id="reticle-standby-text" class="text-amber-300 text-[10px] sm:text-xs font-bold text-center bg-slate-950/80 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg border border-amber-400/40 backdrop-blur-sm pointer-events-none transition-all shadow-lg flex items-center gap-1.5 max-w-[90%]">
+                <svg class="inline-svg-icon animate-pulse shrink-0" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v3a.5.5 0 0 1-1 0v-3A1.5 1.5 0 0 1 1.5 0h3a.5.5 0 0 1 0 1zM11 .5a.5.5 0 0 1 .5-.5h3A1.5 1.5 0 0 1 16 1.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 1-.5-.5M.5 11a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 1 0 1h-3A1.5 1.5 0 0 1 0 14.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a.5.5 0 0 1 0-1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 .5-.5M3 4.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0z"/></svg>
+                <span class="truncate">請將鏡頭對準實體圖卡進行掃描</span>
               </div>
             </div>
 
-            <!-- 視訊圖層 4：柯山菁 3D 即時語音導覽對白框 (Floating AR Xiao Ran Dialog) -->
-            <div id="ar-dialog-box" class="absolute top-4 left-4 right-4 sm:top-6 sm:left-6 sm:right-auto sm:max-w-md bg-white/95 backdrop-blur-md rounded-2xl p-4 border-2 border-brand-lavender shadow-xl z-30 transition-all duration-300">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <div class="flex items-center gap-2">
-                  <span id="ar-dialog-indicator" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                  <span id="ar-dialog-title" class="text-xs font-bold text-brand-deep">✨ 藍染主理人・柯山菁 準備出發囉！</span>
+            <!-- 視訊圖層 4：柯山菁 3D 即時語音導覽對白框（手機版精簡半透明頂部橫幅，保留 >70% 中央掃描視野） -->
+            <div id="ar-dialog-box" class="absolute top-2.5 left-2.5 right-2.5 md:top-5 md:left-5 md:right-auto md:max-w-md bg-white/85 md:bg-white/95 backdrop-blur-md rounded-xl md:rounded-2xl px-3 py-2 sm:p-3 md:p-4 border border-brand-lavender md:border-2 shadow-lg md:shadow-xl z-30 transition-all duration-300">
+              <div class="flex items-center justify-between gap-2 mb-0.5 md:mb-1.5">
+                <div class="flex items-center gap-1.5 md:gap-2 min-w-0">
+                  <span id="ar-dialog-indicator" class="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                  <span id="ar-dialog-title" class="text-[11px] md:text-xs font-bold text-brand-deep truncate">✨ 藍染主理人・柯山菁 準備出發囉！</span>
                 </div>
-                <div id="ar-lock-status" class="text-[11px] font-bold">
+                <div id="ar-lock-status" class="text-[10px] md:text-[11px] font-bold shrink-0">
                   <span class="text-amber-500">⏳ 等待實體圖卡辨識...</span>
                 </div>
               </div>
               <p
                 id="ar-dialog-text"
-                class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium"
+                class="text-[11px] sm:text-xs md:text-sm text-slate-700 leading-snug md:leading-relaxed font-medium"
               >
                 嗨！我是三峽藍染主理人「柯山菁」 想親眼見證百年老街的繁華秘密，還是看染缸施展變色魔法呢？點選一張下方地標，用鏡頭對準圖卡，我馬上跳出來帶你逛！✨
               </p>
             </div>
 
-            <!-- 視訊圖層 6：底部專屬互動與快門控制盤 -->
-            <div class="absolute bottom-4 left-4 right-4 z-30 flex flex-wrap items-center justify-between gap-2">
+            <!-- 視訊圖層 6：底部專屬互動與快門控制盤（手機版精簡間距並排，避免互撞重疊） -->
+            <div id="ar-bottom-actions" class="absolute bottom-2.5 left-2.5 right-2.5 md:bottom-4 md:left-4 md:right-4 z-30 flex items-center justify-between gap-2">
               <!-- 地標專屬功能鍵 -->
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1 md:flex-none">
                 <button
                   id="btn-ar-action"
-                  class="px-4 py-2 rounded-xl bg-brand-deep hover:bg-blue-600 text-white text-xs font-bold shadow-lg transition flex items-center gap-1.5 active:scale-95"
+                  class="px-2.5 py-2 md:px-4 md:py-2 rounded-xl bg-brand-deep hover:bg-blue-600 text-white text-[11px] sm:text-xs font-bold shadow-lg transition flex items-center gap-1 md:gap-1.5 active:scale-95 max-w-full whitespace-nowrap"
                 >
-                  <span>探索老街山牆立面特色</span>
+                  <span class="truncate">探索老街山牆立面特色</span>
                 </button>
               </div>
 
               <!-- AR 拍貼合影快門 -->
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <button
                   id="btn-capture-ar"
-                  class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-xl transition flex items-center gap-2 active:scale-95"
+                  class="px-3 py-2 md:px-5 md:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] sm:text-xs md:text-sm font-bold shadow-xl transition flex items-center gap-1.5 md:gap-2 active:scale-95 whitespace-nowrap"
                   title="將當前畫面與柯山菁合成官方認證拍貼明信片"
                 >
-                  <svg class="inline-svg-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/><path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/></svg>
+                  <svg class="inline-svg-icon shrink-0" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/><path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/></svg>
                   <span>AR 拍照留念並存檔</span>
                 </button>
               </div>
