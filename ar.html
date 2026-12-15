@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-TW" class="scroll-smooth">
   <head>
     <!-- ========== 網頁標頭設定與樣式載入 開始 ========== -->
@@ -544,38 +544,39 @@
 }
 
 /* =========================================
-   頂部旗幟裝飾
+   頂部市集遮陽棚裝飾 (100% 滿版 SVG Pattern)
 ========================================= */
 
 #indigo-mission-ui .im-bunting {
   width: 100%;
-  display: flex;
-  justify-content: center;
   overflow: hidden;
-  height: clamp(45px, 7vw, 85px);
+  line-height: 0;
 }
 
-#indigo-mission-ui .im-flag {
-  flex: 1;
-  max-width: 140px;
-  height: 100%;
-  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+#indigo-mission-ui .im-bunting-svg {
+  width: 100%;
+  height: clamp(48px, 6.5vw, 82px);
+  display: block;
 }
 
-#indigo-mission-ui .im-flag:nth-child(4n+1) {
-  background: #d5a58b;
+#indigo-mission-ui .im-awning-rect {
+  transform-origin: 0 0;
 }
 
-#indigo-mission-ui .im-flag:nth-child(4n+2) {
-  background: #6996ad;
+@media (max-width: 1230px) {
+  #indigo-mission-ui .im-awning-rect {
+    width: 130%;
+    height: 80px;
+    transform: scale(0.78);
+  }
 }
 
-#indigo-mission-ui .im-flag:nth-child(4n+3) {
-  background: #d5bda0;
-}
-
-#indigo-mission-ui .im-flag:nth-child(4n+4) {
-  background: #aab99a;
+@media (max-width: 960px) {
+  #indigo-mission-ui .im-awning-rect {
+    width: 168%;
+    height: 80px;
+    transform: scale(0.6);
+  }
 }
 
 /* =========================================
@@ -1042,17 +1043,35 @@
 </style>
 
 
-<!-- 頂部旗幟 -->
+<!-- 頂部市集遮陽棚（四色無縫 SVG Pattern，適配 375px~2560px 全寬度） -->
 <div class="im-bunting" aria-hidden="true">
-  <div class="im-flag"></div>
-  <div class="im-flag"></div>
-  <div class="im-flag"></div>
-  <div class="im-flag"></div>
-  <div class="im-flag"></div>
-  <div class="im-flag"></div>
-  <div class="im-flag"></div>
-  <div class="im-flag"></div>
-  <div class="im-flag"></div>
+  <svg class="im-bunting-svg" width="100%" height="82" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="awning-shade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#203246" stop-opacity="0.16" />
+        <stop offset="22%" stop-color="#ffffff" stop-opacity="0.06" />
+        <stop offset="72%" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="100%" stop-color="#203246" stop-opacity="0.12" />
+      </linearGradient>
+      <pattern id="awning-pattern" width="480" height="80" patternUnits="userSpaceOnUse">
+        <!-- 第 1 片：陶土橘 #d5a58b -->
+        <path d="M0,0 H120 V56 L60,80 L0,56 Z" fill="#d5a58b" />
+        <path d="M0,0 H120 V56 L60,80 L0,56 Z" fill="url(#awning-shade)" />
+        <!-- 第 2 片：靛灰藍 #6996ad -->
+        <path d="M120,0 H240 V56 L180,80 L120,56 Z" fill="#6996ad" />
+        <path d="M120,0 H240 V56 L180,80 L120,56 Z" fill="url(#awning-shade)" />
+        <!-- 第 3 片：暖沙褐 #d5bda0 -->
+        <path d="M240,0 H360 V56 L300,80 L240,56 Z" fill="#d5bda0" />
+        <path d="M240,0 H360 V56 L300,80 L240,56 Z" fill="url(#awning-shade)" />
+        <!-- 第 4 片：草木綠 #aab99a -->
+        <path d="M360,0 H480 V56 L420,80 L360,56 Z" fill="#aab99a" />
+        <path d="M360,0 H480 V56 L420,80 L360,56 Z" fill="url(#awning-shade)" />
+        <!-- 細微布片接縫折線與頂部遮簷陰影 -->
+        <path d="M120,0 V56 M240,0 V56 M360,0 V56 M480,0 V56" stroke="#203246" stroke-opacity="0.08" stroke-width="1" />
+      </pattern>
+    </defs>
+    <rect class="im-awning-rect" x="0" y="0" width="100%" height="80" fill="url(#awning-pattern)" />
+  </svg>
 </div>
 
 
