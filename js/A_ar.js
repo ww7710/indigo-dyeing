@@ -127,8 +127,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initAudioInteractions();
   initGuideModals();
 
-  // 初始化地標文案（預設為街景標記，且柯山菁保持隱藏待機）
-  switchMarker('street', { keepCameraState: false });
+  // 解析 NFC 網址參數（?marker=street|pot|workshop&nfc=1），若無參數則預設街景標記
+  const initialMarker = initNFCStampSystem();
+  switchMarker(initialMarker, { keepCameraState: false });
+
+  // 啟用展場互動挑戰區滾動偵測，自動同步「柯山菁小叮嚀」對話氣泡
+  initMissionScrollWidgetObserver();
 
   // 建立輕量待機 WebGL 環境（預載 ./AR素材/IP.vrm 並確保預設 visible = false，點擊「開啟實景相機」後無縫切換至 MindAR）
   initStandbyThreeEnvironment();
@@ -2062,10 +2066,288 @@ function initGuideModals() {
   }
 }
 
+// ============================================================================
+// 10. 滾動觸發「柯山菁小叮嚀」專屬對白 (IntersectionObserver)
+// ============================================================================
+const MISSION_WIDGET_TEXT =
+  '哎呀！染坊裡的秘密配方散落在三峽各處了～快拿起手機當作魔法羅盤，感應展板上的神秘印記，幫小染找回失落的工藝線索吧！';
+
+function initMissionScrollWidgetObserver() {
+  const missionSection = document.querySelector('section.indigo-mission');
+  const widgetBtn = document.getElementById('widget-avatar-btn');
+  const dialogBubble = document.getElementById('widget-dialog-bubble');
+  const dialogText = document.getElementById('widget-dialog-text');
+  const closeDialogBtn = document.getElementById('widget-dialog-close');
+
+  if (!missionSection || !dialogBubble || !dialogText || typeof IntersectionObserver === 'undefined') {
+    return;
+  }
+
+  let isInsideMission = false;
+  let userManuallyInteractedInMission = false;
+  let savedDefaultText = dialogText.textContent || '嗨！我是三峽藍染守護精靈柯山菁！點我可以為你快速指路喔～✨';
+
+  // 若使用者手動點擊頭像輪播台詞或按下 × 關閉氣泡，尊重手動操作不強行覆寫
+  if (widgetBtn) {
+    widgetBtn.addEventListener('click', () => {
+      if (isInsideMission) {
+        userManuallyInteractedInMission = true;
+      } else {
+        setTimeout(() => {
+          if (!isInsideMission && dialogText.textContent !== MISSION_WIDGET_TEXT) {
+            savedDefaultText = dialogText.textContent;
+          }
+        }, 0);
+      }
+    });
+  }
+
+  if (closeDialogBtn) {
+    closeDialogBtn.addEventListener('click', () => {
+      if (isInsideMission) {
+        userManuallyInteractedInMission = true;
+      }
+    });
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          if (!isInsideMission) {
+            isInsideMission = true;
+            userManuallyInteractedInMission = false;
+            if (dialogText.textContent && dialogText.textContent !== MISSION_WIDGET_TEXT) {
+              savedDefaultText = dialogText.textContent;
+            }
+            dialogBubble.classList.remove('hidden-dialog');
+            dialogText.textContent = MISSION_WIDGET_TEXT;
+          }
+        } else if (isInsideMission) {
+          isInsideMission = false;
+          // 滑離開區塊回到上方時，僅於使用者未手動切換台詞下恢復原本提示語
+          if (!userManuallyInteractedInMission) {
+            dialogText.textContent = savedDefaultText;
+          }
+        }
+      });
+    },
+    { threshold: 0.15 }
+  );
+
+  observer.observe(missionSection);
+}
+
+// ============================================================================
+// 11. 三顆 NFC 貼片集章與達人兌換券系統 (localStorage: sanxia_nfc_stamps)
+// ============================================================================
+const NFC_STORAGE_KEY = 'sanxia_nfc_stamps';
+
+const NFC_UNLOCK_MESSAGES = {
+  street: '🎉 感應成功！解鎖【民權老街】印章，一起探索山牆刻字故事吧！',
+  pot: '🎉 感應成功！解鎖【百年染缸】印章，點擊下方按鈕觀察攪缸氧化變色吧！',
+  workshop: '🎉 感應成功！解鎖【三峽染工坊】印章，一起探索五大傳統防染技法吧！'
+};
+
+let nfcToastTimer = null;
+
+function createEmptyNFCStore() {
+  return {
+    stamps: { street: false, pot: false, workshop: false },
+    voucherCode: null
+  };
+}
+
+function readNFCStampStore() {
+  const empty = createEmptyNFCStore();
+  try {
+    const raw = localStorage.getItem(NFC_STORAGE_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw);
+    return {
+      stamps: {
+        street: Boolean(parsed?.stamps?.street),
+        pot: Boolean(parsed?.stamps?.pot),
+        workshop: Boolean(parsed?.stamps?.workshop)
+      },
+      voucherCode: typeof parsed?.voucherCode === 'string' ? parsed.voucherCode : null
+    };
+  } catch (_) {
+    return empty;
+  }
+}
+
+function saveNFCStampStore(store) {
+  try {
+    localStorage.setItem(NFC_STORAGE_KEY, JSON.stringify(store));
+  } catch (_) {
+    // 忽略無痕模式寫入限制
+  }
+}
+
+function generateSanxiaVoucherCode() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  return `#SANXIA-${hh}${mm}${ss}`;
+}
+
+function showNFCToast(message) {
+  const toast = document.getElementById('nfc-toast');
+  if (!toast) return;
+  if (nfcToastTimer) {
+    clearTimeout(nfcToastTimer);
+    nfcToastTimer = null;
+  }
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  nfcToastTimer = setTimeout(() => {
+    toast.classList.add('hidden');
+  }, 5500);
+}
+
+function openNFCVoucherModal() {
+  const store = readNFCStampStore();
+  const modal = document.getElementById('nfcVoucherModal');
+  const codeEl = document.getElementById('nfc-voucher-code');
+  if (!modal) return;
+  if (!store.voucherCode) {
+    store.voucherCode = generateSanxiaVoucherCode();
+    saveNFCStampStore(store);
+  }
+  if (codeEl) {
+    codeEl.textContent = store.voucherCode;
+  }
+  if (!modal.open) {
+    modal.showModal();
+  }
+  if (window.playIndigoChime) {
+    window.playIndigoChime(587.33);
+    setTimeout(() => window.playIndigoChime(783.99), 140);
+    setTimeout(() => window.playIndigoChime(987.77), 280);
+  }
+}
+
+function renderNFCStampBoard() {
+  const store = readNFCStampStore();
+  const keys = ['street', 'pot', 'workshop'];
+  const count = keys.filter((k) => store.stamps[k]).length;
+
+  const countEl = document.getElementById('nfc-progress-count');
+  const hintEl = document.getElementById('nfc-progress-hint');
+  const voucherBtn = document.getElementById('btn-open-nfc-voucher');
+  const panelEl = document.getElementById('nfc-progress-panel');
+
+  if (countEl) {
+    countEl.textContent = `${count} / 3`;
+  }
+
+  keys.forEach((key) => {
+    const card = document.querySelector(`[data-nfc-stamp="${key}"]`);
+    if (!card) return;
+    const statusEl = card.querySelector('.nfc-stamp-status');
+    const unlocked = store.stamps[key];
+    card.classList.toggle('is-unlocked', unlocked);
+    if (statusEl) {
+      statusEl.textContent = unlocked ? '✓ 已點亮解鎖' : '未解鎖 · 等待 NFC 感應';
+      statusEl.classList.toggle('text-[#055c9d]', unlocked);
+      statusEl.classList.toggle('text-[#77766f]', !unlocked);
+    }
+  });
+
+  const allUnlocked = count === 3;
+  if (voucherBtn) {
+    voucherBtn.classList.toggle('hidden', !allUnlocked);
+  }
+  if (panelEl) {
+    panelEl.classList.toggle('cursor-pointer', allUnlocked);
+  }
+  if (hintEl) {
+    hintEl.textContent = allUnlocked
+      ? '🎉 已集滿全部 3 枚印章！點擊按鈕或面板即可隨時出示「三峽藍染探索達人」兌換券！'
+      : `已解鎖 ${count} / 3 枚印章，還差 ${3 - count} 個地標即可兌換限量柯山菁主題好禮！`;
+  }
+}
+
+function initNFCStampSystem() {
+  const params = new URLSearchParams(window.location.search);
+  const markerParam = params.get('marker');
+  const isNfcTrigger = params.get('nfc') === '1';
+  const validMarker = markerParam && MARKERS_DB[markerParam] ? markerParam : 'street';
+
+  // 綁定集章面板重設與兌換券視窗控制
+  const resetBtn = document.getElementById('btn-reset-nfc-stamps');
+  const voucherBtn = document.getElementById('btn-open-nfc-voucher');
+  const closeVoucherBtn = document.getElementById('btn-close-nfc-voucher');
+  const voucherModal = document.getElementById('nfcVoucherModal');
+  const progressPanel = document.getElementById('nfc-progress-panel');
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      try {
+        localStorage.removeItem(NFC_STORAGE_KEY);
+      } catch (_) {}
+      renderNFCStampBoard();
+      if (voucherModal?.open) voucherModal.close();
+      showNFCToast('🔄 已重置闖關進度，歡迎下一位探索者開始 NFC 集章！');
+    });
+  }
+
+  if (voucherBtn) {
+    voucherBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openNFCVoucherModal();
+    });
+  }
+
+  if (progressPanel) {
+    progressPanel.addEventListener('click', (e) => {
+      if (e.target.closest('#btn-reset-nfc-stamps')) return;
+      const current = readNFCStampStore();
+      if (current.stamps.street && current.stamps.pot && current.stamps.workshop) {
+        openNFCVoucherModal();
+      }
+    });
+  }
+
+  if (closeVoucherBtn && voucherModal) {
+    closeVoucherBtn.addEventListener('click', () => {
+      voucherModal.close();
+    });
+  }
+
+  // 若透過 NFC 貼片參數 ?marker=...&nfc=1 進入，解鎖該地標印章並檢查是否集滿 3 枚
+  if (isNfcTrigger && markerParam && MARKERS_DB[markerParam]) {
+    const store = readNFCStampStore();
+    store.stamps[markerParam] = true;
+    const unlockedCount = ['street', 'pot', 'workshop'].filter((k) => store.stamps[k]).length;
+    if (unlockedCount === 3 && !store.voucherCode) {
+      store.voucherCode = generateSanxiaVoucherCode();
+    }
+    saveNFCStampStore(store);
+
+    renderNFCStampBoard();
+    showNFCToast(NFC_UNLOCK_MESSAGES[markerParam] || '🎉 NFC 感應成功！');
+
+    if (unlockedCount === 3) {
+      setTimeout(() => {
+        openNFCVoucherModal();
+      }, 450);
+    }
+  } else {
+    renderNFCStampBoard();
+  }
+
+  return validMarker;
+}
+
 // 供瀏覽器端或整合測試檢視目前 AR 狀態與觸發實景事件生命週期
 window.__AR_INSPECT__ = {
   getState: () => ({ ...AR_STATE }),
   getActiveMarkerConfig: () => MARKERS_DB[AR_STATE.activeMarker],
+  getNFCState: () => readNFCStampStore(),
   getMindARBindingInfo: () => ({
     imageTargetSrc: mindarThreeInstance?.imageTargetSrc || null,
     anchorTargetIndex: activeAnchor ? activeAnchor.targetIndex : null,
