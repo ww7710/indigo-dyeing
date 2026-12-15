@@ -74,7 +74,7 @@ const MARKERS_DB = {
     fallbackFile: 'images/ar/marker_pot.jpg',
     desc: '沈睡於老街巷弄地底下的百年陶缸與沉澱石槽，是見證北台灣天然發酵染色的活古蹟！透過微生物還原與空氣氧化，成就獨一無二的湛藍魔法。',
     dialog: '快湊近看這口百年大陶缸！猜猜看，缸裡的藍草染液一開始其實是「黃綠色」的？只要遇見空氣中的氧氣，就會瞬間施展變色魔法變成深邃靛藍！',
-    actionLabel: '🧪 觀看 3D 染缸五階段發酵',
+    actionLabel: ' 觀看 3D 染缸五階段發酵',
     targetNotes: '特徵檔：ar_marker_pot.mind · 巨大陶製染缸口、沉澱石槽、發酵沫',
     hudData: {
       location: '老街歷史巷弄古染坊遺址',
@@ -684,7 +684,7 @@ function createXiaoRanController(targetScene, targetCamera) {
         }
         const actionBtn = document.getElementById('btn-ar-action');
         if (actionBtn) {
-          actionBtn.innerHTML = '<span>🧪 重播 3D 染缸五階段發酵動畫</span>';
+          actionBtn.innerHTML = '<span> 重播 3D 染缸五階段發酵動畫</span>';
         }
         return;
       }
@@ -1318,7 +1318,7 @@ async function startMindAR(markerId) {
     toggleBtn.innerHTML = '<span>⏳ 啟動 MindAR 中...</span>';
   }
   if (statusText) {
-    statusText.textContent = `📷 實景 AR 辨識模式（載入 ${marker.id} 特徵檔）`;
+    statusText.textContent = `實景 AR 辨識模式（載入 ${marker.id} 特徵檔）`;
   }
 
   let localInstance = null;
@@ -1415,7 +1415,7 @@ async function startMindAR(markerId) {
     const standbyDesc = document.getElementById('ar-standby-desc');
     if (standbyTitle) standbyTitle.textContent = '無法存取實景攝影機';
     if (standbyDesc) {
-      standbyDesc.innerHTML = `請確認裝置具備可用鏡頭、已授予瀏覽器攝影機權限，並於 <span class="text-amber-300 font-bold">HTTPS 或 localhost</span> 環境開啟後再點擊「📷 開啟實景相機」。`;
+      standbyDesc.innerHTML = `請確認裝置具備可用鏡頭、已授予瀏覽器攝影機權限，並於 <span class="text-amber-300 font-bold">HTTPS 或 localhost</span> 環境開啟後再點擊「開啟實景相機」。`;
     }
     updateCameraButtonAndBadge('error');
   } finally {
@@ -1582,6 +1582,11 @@ function handleTargetFound(marker) {
   highlightDialogueBox();
   updateLockButtonUI();
 
+  // 條件 B（WebAR 實境辨識完成）：自動同步點亮對應地標印章（重複掃描不累加）
+  if (window.IndigoMission && typeof window.IndigoMission.unlockStamp === 'function' && activeMarker?.id) {
+    window.IndigoMission.unlockStamp(activeMarker.id, 'ar');
+  }
+
   if (window.playIndigoChime) window.playIndigoChime(784);
 }
 
@@ -1711,7 +1716,7 @@ function updateCameraButtonAndBadge(mode) {
       toggleBtn.classList.remove('bg-brand-deep', 'hover:bg-blue-600');
       toggleBtn.classList.add('bg-rose-600', 'hover:bg-rose-500');
     } else {
-      toggleBtn.innerHTML = '<span>📷 開啟實景相機</span>';
+      toggleBtn.innerHTML = '<span>開啟實景相機</span>';
       toggleBtn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
       toggleBtn.classList.add('bg-brand-deep', 'hover:bg-blue-600');
     }
@@ -1738,15 +1743,15 @@ function updateCameraButtonAndBadge(mode) {
   } else if (mode === 'lost') {
     camBadge.classList.add('bg-amber-500/20', 'text-amber-700', 'border-amber-400/40');
     if (statusDot) statusDot.classList.add('bg-amber-500');
-    statusText.textContent = '📷 實景 AR 辨識模式（圖卡已移出畫面）';
+    statusText.textContent = '實景 AR 辨識模式（圖卡已移出畫面）';
   } else if (mode === 'error') {
     camBadge.classList.add('bg-rose-500/15', 'text-rose-700', 'border-rose-400/30');
     if (statusDot) statusDot.classList.add('bg-rose-500');
-    statusText.textContent = '📷 實景 AR 辨識模式（待命中 · 未啟用鏡頭）';
+    statusText.textContent = '實景 AR 辨識模式（待命中 · 未啟用鏡頭）';
   } else {
     camBadge.classList.add('bg-indigo-500/15', 'text-indigo-700', 'border-indigo-400/30');
     if (statusDot) statusDot.classList.add('bg-indigo-500');
-    statusText.textContent = '📷 實景 AR 辨識模式（待命中）';
+    statusText.textContent = '實景 AR 辨識模式（待命中）';
   }
 }
 
@@ -1888,7 +1893,7 @@ function triggerSpecialAction() {
       activeXiaoRanController.startFiveStageVatAnimation();
     } else {
       if (dialogEl) {
-        dialogEl.textContent = '請先開啟實景相機並對準「百年染缸」圖卡偵測成功後，即可觀看 3D 染缸前傾與五階段天然發酵動畫喔！🧪';
+        dialogEl.textContent = '請先開啟實景相機並對準「百年染缸」圖卡偵測成功後，即可觀看 3D 染缸前傾與五階段天然發酵動畫喔！';
       }
       highlightDialogueBox();
       if (window.playIndigoChime) window.playIndigoChime(440);
@@ -2073,7 +2078,7 @@ const MISSION_WIDGET_TEXT =
   '哎呀！染坊裡的秘密配方散落在三峽各處了～快拿起手機當作魔法羅盤，感應展板上的神秘印記，幫小染找回失落的工藝線索吧！';
 
 function initMissionScrollWidgetObserver() {
-  const missionSection = document.querySelector('section.indigo-mission');
+  const missionSection = document.getElementById('indigo-mission-ui');
   const widgetBtn = document.getElementById('widget-avatar-btn');
   const dialogBubble = document.getElementById('widget-dialog-bubble');
   const dialogText = document.getElementById('widget-dialog-text');
@@ -2132,222 +2137,263 @@ function initMissionScrollWidgetObserver() {
         }
       });
     },
-    { threshold: 0.15 }
+    { threshold: 0.12 }
   );
 
   observer.observe(missionSection);
 }
 
 // ============================================================================
-// 11. 三顆 NFC 貼片集章與達人兌換券系統 (localStorage: sanxia_nfc_stamps)
+// 11. 真實 NFC × AR 雙重驗證集章系統 (IIFE 隔離 + window.IndigoMission)
 // ============================================================================
-const NFC_STORAGE_KEY = 'sanxia_nfc_stamps';
-
-const NFC_UNLOCK_MESSAGES = {
-  street: '🎉 感應成功！解鎖【民權老街】印章，一起探索山牆刻字故事吧！',
-  pot: '🎉 感應成功！解鎖【百年染缸】印章，點擊下方按鈕觀察攪缸氧化變色吧！',
-  workshop: '🎉 感應成功！解鎖【三峽染工坊】印章，一起探索五大傳統防染技法吧！'
-};
-
-let nfcToastTimer = null;
-
-function createEmptyNFCStore() {
-  return {
-    stamps: { street: false, pot: false, workshop: false },
-    voucherCode: null
+(function initIndigoMissionModule() {
+  const STORAGE_KEY = 'sanxia_indigo_mission_v2';
+  const STAMP_KEYS = ['street', 'pot', 'workshop'];
+  const LANDMARK_LABELS = {
+    street: '民權老街',
+    pot: '百年染缸',
+    workshop: '三峽染工坊'
   };
-}
+  const NFC_UNLOCK_MESSAGES = {
+    street: '🎉 感應成功！解鎖【民權老街】印章，一起探索山牆刻字故事吧！',
+    pot: '🎉 感應成功！解鎖【百年染缸】印章，點擊下方按鈕觀察攪缸氧化變色吧！',
+    workshop: '🎉 感應成功！解鎖【三峽染工坊】印章，一起探索五大傳統防染技法吧！'
+  };
+  const ANTI_CHEAT_PROMPT =
+    '請將手機背面靠近實體展板的 NFC 感應貼片，或開啟相機掃描對應地標圖卡以解鎖印章！';
 
-function readNFCStampStore() {
-  const empty = createEmptyNFCStore();
-  try {
-    const raw = localStorage.getItem(NFC_STORAGE_KEY);
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw);
+  let toastTimer = null;
+
+  function createEmptyStore() {
     return {
-      stamps: {
-        street: Boolean(parsed?.stamps?.street),
-        pot: Boolean(parsed?.stamps?.pot),
-        workshop: Boolean(parsed?.stamps?.workshop)
-      },
-      voucherCode: typeof parsed?.voucherCode === 'string' ? parsed.voucherCode : null
+      stamps: { street: false, pot: false, workshop: false },
+      voucherCode: null
     };
-  } catch (_) {
-    return empty;
   }
-}
 
-function saveNFCStampStore(store) {
-  try {
-    localStorage.setItem(NFC_STORAGE_KEY, JSON.stringify(store));
-  } catch (_) {
-    // 忽略無痕模式寫入限制
+  function readStore() {
+    const empty = createEmptyStore();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return empty;
+      const parsed = JSON.parse(raw);
+      return {
+        stamps: {
+          street: Boolean(parsed?.stamps?.street),
+          pot: Boolean(parsed?.stamps?.pot),
+          workshop: Boolean(parsed?.stamps?.workshop)
+        },
+        voucherCode: typeof parsed?.voucherCode === 'string' && parsed.voucherCode.trim()
+          ? parsed.voucherCode.trim()
+          : null
+      };
+    } catch (_) {
+      return empty;
+    }
   }
-}
 
-function generateSanxiaVoucherCode() {
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  const ss = String(now.getSeconds()).padStart(2, '0');
-  return `#SANXIA-${hh}${mm}${ss}`;
-}
+  function writeStore(store) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (_) {
+      // 忽略無痕模式或儲存權限限制
+    }
+  }
 
-function showNFCToast(message) {
-  const toast = document.getElementById('nfc-toast');
-  if (!toast) return;
-  if (nfcToastTimer) {
-    clearTimeout(nfcToastTimer);
-    nfcToastTimer = null;
+  function generateSanxiaVoucherCode() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    return `#SANXIA-${hh}${mm}${ss}`;
   }
-  toast.textContent = message;
-  toast.classList.remove('hidden');
-  nfcToastTimer = setTimeout(() => {
-    toast.classList.add('hidden');
-  }, 5500);
-}
 
-function openNFCVoucherModal() {
-  const store = readNFCStampStore();
-  const modal = document.getElementById('nfcVoucherModal');
-  const codeEl = document.getElementById('nfc-voucher-code');
-  if (!modal) return;
-  if (!store.voucherCode) {
-    store.voucherCode = generateSanxiaVoucherCode();
-    saveNFCStampStore(store);
+  function getUnlockedCount(store) {
+    return STAMP_KEYS.filter((key) => Boolean(store.stamps[key])).length;
   }
-  if (codeEl) {
-    codeEl.textContent = store.voucherCode;
+
+  function showToast(message) {
+    const toast = document.getElementById('nfc-toast');
+    if (!toast) return;
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    toastTimer = setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 5500);
   }
-  if (!modal.open) {
-    modal.showModal();
+
+  function renderMissionUI() {
+    const root = document.getElementById('indigo-mission-ui');
+    if (!root) return;
+
+    const store = readStore();
+    const count = getUnlockedCount(store);
+    const countEl = root.querySelector('#im-count');
+    const successEl = root.querySelector('#im-success');
+    const voucherCodeEl = root.querySelector('#im-voucher-code');
+    const stampBtns = root.querySelectorAll('.im-stamp');
+
+    if (countEl) {
+      countEl.textContent = String(count);
+    }
+
+    stampBtns.forEach((btn, idx) => {
+      const markerKey = btn.dataset.marker || STAMP_KEYS[idx];
+      if (!markerKey) return;
+      const unlocked = Boolean(store.stamps[markerKey]);
+      const statusEl = btn.querySelector('.im-stamp-status');
+
+      btn.classList.toggle('is-unlocked', unlocked);
+      btn.setAttribute('aria-pressed', unlocked ? 'true' : 'false');
+      if (statusEl) {
+        statusEl.textContent = unlocked ? '已解鎖' : '未解鎖';
+      }
+    });
+
+    const isCompleted = count === STAMP_KEYS.length;
+    if (isCompleted && !store.voucherCode) {
+      store.voucherCode = generateSanxiaVoucherCode();
+      writeStore(store);
+    }
+
+    if (voucherCodeEl) {
+      voucherCodeEl.textContent = store.voucherCode
+        ? `憑證編號：${store.voucherCode}`
+        : '憑證編號：尚未解鎖';
+    }
+
+    if (successEl) {
+      successEl.classList.toggle('show', isCompleted);
+    }
   }
-  if (window.playIndigoChime) {
+
+  function playSuccessChord() {
+    if (typeof window.playIndigoChime !== 'function') return;
     window.playIndigoChime(587.33);
     setTimeout(() => window.playIndigoChime(783.99), 140);
     setTimeout(() => window.playIndigoChime(987.77), 280);
   }
-}
 
-function renderNFCStampBoard() {
-  const store = readNFCStampStore();
-  const keys = ['street', 'pot', 'workshop'];
-  const count = keys.filter((k) => store.stamps[k]).length;
+  function unlockStamp(markerKey, source = 'nfc') {
+    if (!STAMP_KEYS.includes(markerKey)) return false;
 
-  const countEl = document.getElementById('nfc-progress-count');
-  const hintEl = document.getElementById('nfc-progress-hint');
-  const voucherBtn = document.getElementById('btn-open-nfc-voucher');
-  const panelEl = document.getElementById('nfc-progress-panel');
+    const store = readStore();
+    const wasUnlocked = Boolean(store.stamps[markerKey]);
 
-  if (countEl) {
-    countEl.textContent = `${count} / 3`;
-  }
+    if (!wasUnlocked) {
+      store.stamps[markerKey] = true;
+      const count = getUnlockedCount(store);
+      if (count === STAMP_KEYS.length && !store.voucherCode) {
+        store.voucherCode = generateSanxiaVoucherCode();
+      }
+      writeStore(store);
+      renderMissionUI();
 
-  keys.forEach((key) => {
-    const card = document.querySelector(`[data-nfc-stamp="${key}"]`);
-    if (!card) return;
-    const statusEl = card.querySelector('.nfc-stamp-status');
-    const unlocked = store.stamps[key];
-    card.classList.toggle('is-unlocked', unlocked);
-    if (statusEl) {
-      statusEl.textContent = unlocked ? '✓ 已點亮解鎖' : '未解鎖 · 等待 NFC 感應';
-      statusEl.classList.toggle('text-[#055c9d]', unlocked);
-      statusEl.classList.toggle('text-[#77766f]', !unlocked);
+      if (source === 'nfc') {
+        showToast(NFC_UNLOCK_MESSAGES[markerKey] || '🎉 NFC 感應成功！');
+      } else {
+        const label = LANDMARK_LABELS[markerKey] || markerKey;
+        showToast(`🎉 AR 實境辨識完成！成功解鎖【${label}】印章（${count} / 3）`);
+      }
+
+      if (count === STAMP_KEYS.length) {
+        playSuccessChord();
+      }
+      return true;
     }
-  });
 
-  const allUnlocked = count === 3;
-  if (voucherBtn) {
-    voucherBtn.classList.toggle('hidden', !allUnlocked);
+    renderMissionUI();
+    return false;
   }
-  if (panelEl) {
-    panelEl.classList.toggle('cursor-pointer', allUnlocked);
+
+  function resetProgress() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {
+      // 忽略儲存權限限制
+    }
+    renderMissionUI();
+    showToast('🔄 已重置闖關進度，歡迎下一位探索者開始集章！');
   }
-  if (hintEl) {
-    hintEl.textContent = allUnlocked
-      ? '🎉 已集滿全部 3 枚印章！點擊按鈕或面板即可隨時出示「三峽藍染探索達人」兌換券！'
-      : `已解鎖 ${count} / 3 枚印章，還差 ${3 - count} 個地標即可兌換限量柯山菁主題好禮！`;
+
+  function initNFCStampSystem() {
+    const params = new URLSearchParams(window.location.search);
+    const markerParam = params.get('marker');
+    const isNfcTrigger = params.get('nfc') === '1';
+    const validMarker = markerParam && MARKERS_DB[markerParam] ? markerParam : 'street';
+
+    const root = document.getElementById('indigo-mission-ui');
+    if (root) {
+      const resetBtn = root.querySelector('#im-reset');
+      const stampBtns = root.querySelectorAll('.im-stamp');
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          resetProgress();
+        });
+      }
+
+      // 防作弊邏輯：點擊箭頭卡片不會直接解鎖，僅切換上方對應地標並提示感應/掃描方式
+      stampBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          const markerKey = btn.dataset.marker || STAMP_KEYS[idx];
+          if (!markerKey || !MARKERS_DB[markerKey]) return;
+
+          if (typeof switchMarker === 'function') {
+            switchMarker(markerKey, { keepCameraState: true });
+          }
+
+          const currentStore = readStore();
+          if (!currentStore.stamps[markerKey]) {
+            showToast(ANTI_CHEAT_PROMPT);
+          } else {
+            const label = LANDMARK_LABELS[markerKey] || markerKey;
+            showToast(`✓ 【${label}】印章已解鎖，上方已為您切換至此地標！`);
+          }
+        });
+      });
+    }
+
+    // 條件 A：真實 NFC 貼片參數（?marker=street|pot|workshop&nfc=1）
+    if (isNfcTrigger && markerParam && STAMP_KEYS.includes(markerParam)) {
+      const newlyUnlocked = unlockStamp(markerParam, 'nfc');
+      if (!newlyUnlocked) {
+        const currentStore = readStore();
+        const count = getUnlockedCount(currentStore);
+        const label = LANDMARK_LABELS[markerParam] || markerParam;
+        showToast(`✓ 【${label}】印章已完成解鎖！目前闖關進度：${count} / 3`);
+      }
+    } else {
+      renderMissionUI();
+    }
+
+    return validMarker;
   }
-}
+
+  window.IndigoMission = Object.freeze({
+    unlockStamp,
+    resetProgress,
+    getState: () => readStore()
+  });
+  window.__initIndigoMissionNFC = initNFCStampSystem;
+})();
 
 function initNFCStampSystem() {
-  const params = new URLSearchParams(window.location.search);
-  const markerParam = params.get('marker');
-  const isNfcTrigger = params.get('nfc') === '1';
-  const validMarker = markerParam && MARKERS_DB[markerParam] ? markerParam : 'street';
-
-  // 綁定集章面板重設與兌換券視窗控制
-  const resetBtn = document.getElementById('btn-reset-nfc-stamps');
-  const voucherBtn = document.getElementById('btn-open-nfc-voucher');
-  const closeVoucherBtn = document.getElementById('btn-close-nfc-voucher');
-  const voucherModal = document.getElementById('nfcVoucherModal');
-  const progressPanel = document.getElementById('nfc-progress-panel');
-
-  if (resetBtn) {
-    resetBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      try {
-        localStorage.removeItem(NFC_STORAGE_KEY);
-      } catch (_) {}
-      renderNFCStampBoard();
-      if (voucherModal?.open) voucherModal.close();
-      showNFCToast('🔄 已重置闖關進度，歡迎下一位探索者開始 NFC 集章！');
-    });
-  }
-
-  if (voucherBtn) {
-    voucherBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openNFCVoucherModal();
-    });
-  }
-
-  if (progressPanel) {
-    progressPanel.addEventListener('click', (e) => {
-      if (e.target.closest('#btn-reset-nfc-stamps')) return;
-      const current = readNFCStampStore();
-      if (current.stamps.street && current.stamps.pot && current.stamps.workshop) {
-        openNFCVoucherModal();
-      }
-    });
-  }
-
-  if (closeVoucherBtn && voucherModal) {
-    closeVoucherBtn.addEventListener('click', () => {
-      voucherModal.close();
-    });
-  }
-
-  // 若透過 NFC 貼片參數 ?marker=...&nfc=1 進入，解鎖該地標印章並檢查是否集滿 3 枚
-  if (isNfcTrigger && markerParam && MARKERS_DB[markerParam]) {
-    const store = readNFCStampStore();
-    store.stamps[markerParam] = true;
-    const unlockedCount = ['street', 'pot', 'workshop'].filter((k) => store.stamps[k]).length;
-    if (unlockedCount === 3 && !store.voucherCode) {
-      store.voucherCode = generateSanxiaVoucherCode();
-    }
-    saveNFCStampStore(store);
-
-    renderNFCStampBoard();
-    showNFCToast(NFC_UNLOCK_MESSAGES[markerParam] || '🎉 NFC 感應成功！');
-
-    if (unlockedCount === 3) {
-      setTimeout(() => {
-        openNFCVoucherModal();
-      }, 450);
-    }
-  } else {
-    renderNFCStampBoard();
-  }
-
-  return validMarker;
+  return typeof window.__initIndigoMissionNFC === 'function'
+    ? window.__initIndigoMissionNFC()
+    : 'street';
 }
 
 // 供瀏覽器端或整合測試檢視目前 AR 狀態與觸發實景事件生命週期
 window.__AR_INSPECT__ = {
   getState: () => ({ ...AR_STATE }),
   getActiveMarkerConfig: () => MARKERS_DB[AR_STATE.activeMarker],
-  getNFCState: () => readNFCStampStore(),
+  getNFCState: () => (window.IndigoMission ? window.IndigoMission.getState() : null),
   getMindARBindingInfo: () => ({
     imageTargetSrc: mindarThreeInstance?.imageTargetSrc || null,
     anchorTargetIndex: activeAnchor ? activeAnchor.targetIndex : null,

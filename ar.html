@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-TW" class="scroll-smooth">
   <head>
     <!-- ========== 網頁標頭設定與樣式載入 開始 ========== -->
@@ -499,340 +499,570 @@
       </div>
     </main>
 
-    <!-- ========== 區段 4：展場限定・O2O 實體互動挑戰與 NFC 集章進度 開始 ========== -->
-    <section id="indigo-mission" class="indigo-mission">
+    <!-- ========== 區段 4：展場限定・O2O 實體互動挑戰與雙軌集章 (indigo-mission-ui) 開始 ========== -->
+<section id="indigo-mission-ui">
 
 <style>
-/* ==================================
-   藍染尋寶大作戰｜獨立互動區段
-================================== */
+/* =========================================
+   三峽藍染｜020 實體互動挑戰
+   獨立區段：HTML + CSS + JS
+========================================= */
 
-.indigo-mission {
+#indigo-mission-ui {
   --cream: #fff0d5;
   --beige: #d5bda0;
   --green: #7a9a76;
   --blue: #055c9d;
   --dark: #203246;
   --gray: #77766f;
+  --terracotta: #c98264;
+  --white: #ffffff;
 
   width: 100%;
-  padding: clamp(55px, 7vw, 100px) 5%;
+  padding: 0;
+  margin: 0;
   background: var(--cream);
   color: var(--dark);
   font-family:
     "Noto Sans TC",
     "Microsoft JhengHei",
     sans-serif;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.indigo-mission * {
+  overflow-x: hidden;
   box-sizing: border-box;
 }
 
-.im-container {
-  max-width: 1250px;
+#indigo-mission-ui * {
+  box-sizing: border-box;
+}
+
+/* 內容容器 */
+
+#indigo-mission-ui .im-wrap {
+  width: min(100% - 40px, 1250px);
+  margin: 0 auto;
+  padding: 0 0 65px;
+}
+
+/* =========================================
+   頂部旗幟裝飾
+========================================= */
+
+#indigo-mission-ui .im-bunting {
   width: 100%;
-  margin: auto;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  height: clamp(45px, 7vw, 85px);
 }
 
-/* ==================================
+#indigo-mission-ui .im-flag {
+  flex: 1;
+  max-width: 140px;
+  height: 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+}
+
+#indigo-mission-ui .im-flag:nth-child(4n+1) {
+  background: #d5a58b;
+}
+
+#indigo-mission-ui .im-flag:nth-child(4n+2) {
+  background: #6996ad;
+}
+
+#indigo-mission-ui .im-flag:nth-child(4n+3) {
+  background: #d5bda0;
+}
+
+#indigo-mission-ui .im-flag:nth-child(4n+4) {
+  background: #aab99a;
+}
+
+/* =========================================
    標題區
-================================== */
+========================================= */
 
-.im-header {
+#indigo-mission-ui .im-header {
   text-align: center;
-  margin-bottom: clamp(45px, 5vw, 75px);
+  padding: clamp(30px, 5vw, 55px) 0 35px;
 }
 
-.im-title {
-  font-size: clamp(29px, 5.3vw, 76px);
+#indigo-mission-ui .im-title {
+  font-size: clamp(30px, 5.1vw, 66px);
   font-weight: 900;
-  line-height: 1.3;
+  line-height: 1.35;
   letter-spacing: 1px;
-  color: var(--dark);
   margin: 0;
+  color: var(--dark);
 }
 
-.im-title .im-highlight {
-  color: #75978f;
+#indigo-mission-ui .im-title span {
+  color: #72958d;
 }
 
-.im-subtitle {
-  font-size: clamp(19px, 3vw, 44px);
-  font-weight: 400;
+#indigo-mission-ui .im-subtitle {
+  font-size: clamp(19px, 2.7vw, 38px);
   color: var(--gray);
-  margin: 18px 0 0;
-  line-height: 1.5;
+  margin: 12px 0 0;
+  line-height: 1.6;
 }
 
-/* ==================================
-   三階段任務區
-================================== */
+/* =========================================
+   STAGE 任務介紹
+========================================= */
 
-.im-stages {
+#indigo-mission-ui .im-stages {
+  max-width: 850px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: clamp(28px, 3.5vw, 48px);
-  width: 100%;
-  max-width: 920px;
-  margin: 0 auto;
+  gap: 22px;
 }
 
-/* 單一階段 */
-.im-stage {
+#indigo-mission-ui .im-stage {
   display: grid;
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 135px 1fr;
   align-items: center;
-  gap: 30px;
-  width: 86%;
+  gap: 25px;
+  width: 90%;
 }
 
-/* 交錯排列 */
-.im-stage:nth-child(2) {
+#indigo-mission-ui .im-stage:nth-child(2) {
   margin-left: auto;
-  grid-template-columns: 1fr 150px;
+  grid-template-columns: 1fr 135px;
 }
 
-.im-stage:nth-child(2) .im-label {
+#indigo-mission-ui .im-stage:nth-child(2) .im-stage-label {
   order: 2;
 }
 
-.im-stage:nth-child(2) .im-description {
+#indigo-mission-ui .im-stage:nth-child(2) .im-stage-text {
   order: 1;
 }
 
-/* 階段標籤 */
-.im-label {
-  min-height: 150px;
-  border-radius: 18px;
+/* STAGE 色塊 */
+
+#indigo-mission-ui .im-stage-label {
+  min-height: 125px;
+  border-radius: 15px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 15px 8px;
-  color: #ffffff;
-  transition: transform .3s ease;
+  color: #fff;
+  padding: 10px 5px;
+  transition: transform .25s ease;
 }
 
-.im-stage:hover .im-label {
-  transform: translateY(-5px);
-}
-
-.im-stage:nth-child(1) .im-label,
-.im-stage:nth-child(3) .im-label {
+#indigo-mission-ui .im-stage:nth-child(1) .im-stage-label,
+#indigo-mission-ui .im-stage:nth-child(3) .im-stage-label {
   background: var(--beige);
 }
 
-.im-stage:nth-child(2) .im-label {
+#indigo-mission-ui .im-stage:nth-child(2) .im-stage-label {
   background: var(--green);
 }
 
-.im-stage-number {
+#indigo-mission-ui .im-stage:hover .im-stage-label {
+  transform: translateY(-4px);
+}
+
+#indigo-mission-ui .im-stage-number {
   font-family: Arial, sans-serif;
-  font-size: clamp(23px, 2.5vw, 32px);
-  font-weight: 400;
+  font-size: clamp(20px, 2.1vw, 28px);
   white-space: nowrap;
 }
 
-.im-stage-name {
-  font-size: clamp(21px, 2.3vw, 30px);
+#indigo-mission-ui .im-stage-name {
+  font-size: clamp(19px, 2vw, 27px);
   font-weight: 600;
-  margin-top: 8px;
+  margin-top: 5px;
   white-space: nowrap;
 }
 
-/* 階段說明 */
-.im-description {
-  font-size: clamp(17px, 1.8vw, 27px);
+#indigo-mission-ui .im-stage-text {
+  font-size: clamp(16px, 1.6vw, 21px);
   line-height: 1.75;
-  color: #222222;
-  font-weight: 400;
+  color: #171717;
   text-align: justify;
 }
 
-.im-description strong {
+#indigo-mission-ui .im-stage-text strong {
   color: var(--blue);
-  font-weight: 800;
 }
 
-/* ==================================
-   裝飾元素與 NFC 集章面板
-================================== */
+/* =========================================
+   集章進度區
+========================================= */
 
-.im-decoration {
-  position: absolute;
-  pointer-events: none;
-  opacity: .35;
+#indigo-mission-ui .im-progress {
+  margin-top: clamp(55px, 7vw, 90px);
 }
 
-.im-section-inner {
-  position: relative;
+#indigo-mission-ui .im-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
 }
 
-.nfc-stamp-board {
-  max-width: 920px;
-  margin: clamp(40px, 5vw, 64px) auto 0;
-  background: rgba(255, 255, 255, 0.72);
-  border: 2px solid var(--beige);
-  border-radius: 22px;
-  padding: clamp(20px, 3vw, 32px);
-  box-shadow: 0 12px 30px -10px rgba(5, 92, 157, 0.14);
+#indigo-mission-ui .im-progress-title {
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: 900;
+  color: #111;
+  margin: 0;
 }
 
-.nfc-stamp-card {
-  border: 2px dashed #d5bda0;
-  border-radius: 16px;
-  background: rgba(255, 240, 213, 0.55);
-  padding: 16px 14px;
-  text-align: center;
-  transition: all 0.3s ease;
+#indigo-mission-ui .im-progress-number {
+  color: var(--blue);
+  font-family: Arial, sans-serif;
 }
 
-.nfc-stamp-card.is-unlocked {
-  border-style: solid;
-  border-color: #055c9d;
-  background: #ffffff;
-  box-shadow: 0 10px 22px -8px rgba(5, 92, 157, 0.25);
-}
+/* 重置按鈕 */
 
-.nfc-stamp-seal {
-  width: 60px;
-  height: 60px;
-  margin: 0 auto 10px;
-  border-radius: 9999px;
+#indigo-mission-ui .im-reset {
+  border: 0;
+  background: transparent;
+  color: var(--gray);
+  font-family: inherit;
+  font-size: clamp(14px, 1.6vw, 21px);
+  cursor: pointer;
   display: flex;
   align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 10px;
+  transition: color .2s;
+}
+
+#indigo-mission-ui .im-reset:hover {
+  color: var(--blue);
+}
+
+#indigo-mission-ui .im-reset-icon {
+  font-size: 25px;
+  transition: transform .5s;
+}
+
+#indigo-mission-ui .im-reset:hover .im-reset-icon {
+  transform: rotate(-180deg);
+}
+
+/* =========================================
+   三個地標集章按鈕
+========================================= */
+
+#indigo-mission-ui .im-stamp-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 22px);
+}
+
+/* 箭頭造型 */
+
+#indigo-mission-ui .im-stamp {
+  position: relative;
+  min-width: 0;
+  min-height: clamp(145px, 19vw, 225px);
+  border: 5px solid #fff;
+  background: var(--terracotta);
+  color: #fff;
+  clip-path: polygon(
+    0 0,
+    76% 0,
+    100% 50%,
+    76% 100%,
+    0 100%,
+    17% 50%
+  );
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  font-size: 24px;
-  border: 2px dashed #b9a388;
-  background: rgba(213, 189, 160, 0.22);
-  color: #77766f;
-  transition: all 0.35s ease;
+  gap: 12px;
+  padding: 20px 20% 20px 17%;
+  transition:
+    background .25s ease,
+    transform .25s ease,
+    filter .25s ease;
 }
 
-.nfc-stamp-card.is-unlocked .nfc-stamp-seal {
-  border-style: solid;
-  border-color: #055c9d;
-  background: #055c9d;
-  color: #fff0d5;
-  transform: scale(1.06);
+#indigo-mission-ui .im-stamp:hover {
+  filter: brightness(1.06);
+  transform: translateY(-5px);
 }
 
-/* ==================================
-   響應式：平板
-================================== */
+#indigo-mission-ui .im-stamp:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 5px;
+}
 
-@media (max-width: 850px) {
+#indigo-mission-ui .im-stamp-name {
+  font-size: clamp(16px, 2.35vw, 34px);
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+}
 
-  .indigo-mission {
-    padding: 55px 5%;
+#indigo-mission-ui .im-stamp-status {
+  font-size: clamp(16px, 2.2vw, 27px);
+  color: #f4d7bc;
+  font-weight: 600;
+}
+
+#indigo-mission-ui .im-stamp.is-unlocked {
+  background: var(--green);
+}
+
+#indigo-mission-ui .im-stamp.is-unlocked .im-stamp-status {
+  color: #fff;
+}
+
+#indigo-mission-ui .im-stamp.is-unlocked .im-stamp-status::before {
+  content: "✓ ";
+}
+
+/* =========================================
+   底部提示
+========================================= */
+
+#indigo-mission-ui .im-footer {
+  text-align: center;
+  margin-top: 25px;
+}
+
+#indigo-mission-ui .im-footer-text {
+  color: var(--gray);
+  font-size: clamp(17px, 2.5vw, 30px);
+  line-height: 1.8;
+  margin: 0;
+}
+
+#indigo-mission-ui .im-footer-text strong {
+  color: var(--blue);
+}
+
+/* 集章完成提示 */
+
+#indigo-mission-ui .im-success {
+  display: none;
+  margin: 25px auto 0;
+  padding: 20px;
+  max-width: 600px;
+  border: 2px solid var(--green);
+  border-radius: 15px;
+  background: #f5f1df;
+  text-align: center;
+  color: var(--dark);
+  font-size: clamp(17px, 2vw, 23px);
+  line-height: 1.7;
+}
+
+#indigo-mission-ui .im-success.show {
+  display: block;
+  animation: imAppear .4s ease;
+}
+
+@keyframes imAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-
-  .im-stage {
-    width: 94%;
-    grid-template-columns: 125px 1fr;
-    gap: 22px;
-  }
-
-  .im-stage:nth-child(2) {
-    grid-template-columns: 1fr 125px;
-  }
-
-  .im-label {
-    min-height: 125px;
-  }
-
-  .im-description {
-    font-size: 17px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* ==================================
-   響應式：手機
-================================== */
+/* =========================================
+   平板
+========================================= */
 
-@media (max-width: 580px) {
+@media (max-width: 768px) {
 
-  .indigo-mission {
-    padding: 45px 20px 55px;
+  #indigo-mission-ui .im-wrap {
+    width: calc(100% - 36px);
   }
 
-  .im-header {
-    margin-bottom: 40px;
+  #indigo-mission-ui .im-stage {
+    width: 96%;
+    grid-template-columns: 110px 1fr;
+    gap: 18px;
   }
 
-  .im-title {
-    font-size: 32px;
-    line-height: 1.5;
+  #indigo-mission-ui .im-stage:nth-child(2) {
+    grid-template-columns: 1fr 110px;
   }
 
-  .im-subtitle {
-    font-size: 19px;
-    margin-top: 12px;
+  #indigo-mission-ui .im-stage-label {
+    min-height: 110px;
   }
 
-  .im-stages {
-    gap: 28px;
+  #indigo-mission-ui .im-stamp {
+    min-height: 145px;
+    padding: 16px 22% 16px 17%;
+  }
+}
+
+/* =========================================
+   手機
+========================================= */
+
+@media (max-width: 560px) {
+
+  #indigo-mission-ui .im-wrap {
+    width: calc(100% - 32px);
+    padding-bottom: 72px;
   }
 
-  .im-stage,
-  .im-stage:nth-child(2) {
+  #indigo-mission-ui .im-header {
+    padding: 30px 0;
+  }
+
+  #indigo-mission-ui .im-title {
+    font-size: clamp(27px, 7vw, 36px);
+  }
+
+  #indigo-mission-ui .im-subtitle {
+    font-size: 18px;
+  }
+
+  #indigo-mission-ui .im-stages {
+    gap: 25px;
+  }
+
+  #indigo-mission-ui .im-stage,
+  #indigo-mission-ui .im-stage:nth-child(2) {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 12px;
     margin: 0;
   }
 
-  .im-stage:nth-child(2) .im-label,
-  .im-stage:nth-child(2) .im-description {
+  #indigo-mission-ui .im-stage:nth-child(2) .im-stage-label,
+  #indigo-mission-ui .im-stage:nth-child(2) .im-stage-text {
     order: initial;
   }
 
-  .im-label {
-    min-height: 90px;
-    width: 100%;
-    border-radius: 14px;
-    padding: 12px;
+  #indigo-mission-ui .im-stage-label {
+    min-height: 75px;
+    border-radius: 12px;
   }
 
-  .im-stage-number {
+  #indigo-mission-ui .im-stage-number {
+    font-size: 20px;
+  }
+
+  #indigo-mission-ui .im-stage-name {
+    font-size: 20px;
+    margin-top: 2px;
+  }
+
+  #indigo-mission-ui .im-stage-text {
+    font-size: 16px;
+    line-height: 1.85;
+    padding: 0 5px;
+  }
+
+  #indigo-mission-ui .im-progress {
+    margin-top: 48px;
+  }
+
+  #indigo-mission-ui .im-progress-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  #indigo-mission-ui .im-progress-title {
+    font-size: 22px;
+  }
+
+  #indigo-mission-ui .im-reset {
+    font-size: 14px;
+  }
+
+  #indigo-mission-ui .im-stamp-list {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  #indigo-mission-ui .im-stamp {
+    min-height: 105px;
+    clip-path: none;
+    border-radius: 14px;
+    padding: 12px;
+    gap: 4px;
+  }
+
+  #indigo-mission-ui .im-stamp-name {
     font-size: 23px;
   }
 
-  .im-stage-name {
-    font-size: 22px;
-    margin-top: 3px;
+  #indigo-mission-ui .im-stamp-status {
+    font-size: 17px;
   }
 
-  .im-description {
-    font-size: 16px;
-    line-height: 1.9;
-    padding: 0 5px;
+  #indigo-mission-ui .im-footer-text {
+    font-size: 17px;
   }
 }
 
-/* 減少動態效果 */
+/* 動態偏好 */
+
 @media (prefers-reduced-motion: reduce) {
-  .im-label {
-    transition: none;
+  #indigo-mission-ui *,
+  #indigo-mission-ui *::before {
+    animation: none !important;
+    transition: none !important;
   }
 }
+
+
+#indigo-mission-ui .im-voucher-code {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid var(--blue);
+  color: var(--blue);
+  font-family: Arial, monospace;
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
 </style>
 
 
-<div class="im-container">
+<!-- 頂部旗幟 -->
+<div class="im-bunting" aria-hidden="true">
+  <div class="im-flag"></div>
+  <div class="im-flag"></div>
+  <div class="im-flag"></div>
+  <div class="im-flag"></div>
+  <div class="im-flag"></div>
+  <div class="im-flag"></div>
+  <div class="im-flag"></div>
+  <div class="im-flag"></div>
+  <div class="im-flag"></div>
+</div>
+
+
+<div class="im-wrap">
 
   <!-- 標題 -->
   <header class="im-header">
 
     <h2 class="im-title">
-      展場限定・
-      <span class="im-highlight">O2O 實體互動挑戰</span>
+      展場限定・<span>O2O 實體互動挑戰</span>
     </h2>
 
     <p class="im-subtitle">
@@ -842,147 +1072,156 @@
   </header>
 
 
-  <!-- 三階段任務 -->
+  <!-- 三階段說明 -->
   <div class="im-stages">
 
-    <!-- STAGE 01 -->
     <article class="im-stage">
 
-      <div class="im-label">
-
-        <span class="im-stage-number">
-          STAGE 01
-        </span>
-
-        <span class="im-stage-name">
-          尋找線索
-        </span>
-
+      <div class="im-stage-label">
+        <span class="im-stage-number">STAGE 01</span>
+        <span class="im-stage-name">尋找線索</span>
       </div>
 
-      <div class="im-description">
-
+      <div class="im-stage-text">
         開啟手機 NFC 功能，將手機背面輕碰展板上的
-        <strong>三個地標</strong>
-        感應區，瞬間喚醒 3D 柯山菁！
-
+        <strong>各地標印記</strong>
+        感應區，瞬間喚醒 3D 小染！
       </div>
 
     </article>
 
 
-    <!-- STAGE 02 -->
     <article class="im-stage">
 
-      <div class="im-label">
-
-        <span class="im-stage-number">
-          STAGE 02
-        </span>
-
-        <span class="im-stage-name">
-          解鎖奧秘
-        </span>
-
+      <div class="im-stage-label">
+        <span class="im-stage-number">STAGE 02</span>
+        <span class="im-stage-name">解鎖奧秘</span>
       </div>
 
-      <div class="im-description">
-
+      <div class="im-stage-text">
         完成三個地標的實景 AR 互動，見證
         <strong>「染缸氧化變色」與「五大防染技法」</strong>，
         點亮全部 3 枚靛藍印章。
-
       </div>
 
     </article>
 
 
-    <!-- STAGE 03 -->
     <article class="im-stage">
 
-      <div class="im-label">
-
-        <span class="im-stage-number">
-          STAGE 03
-        </span>
-
-        <span class="im-stage-name">
-          榮耀兌換
-        </span>
-
+      <div class="im-stage-label">
+        <span class="im-stage-number">STAGE 03</span>
+        <span class="im-stage-name">榮耀兌換</span>
       </div>
 
-      <div class="im-description">
-
+      <div class="im-stage-text">
         集滿印章解鎖
         <strong>「三峽藍染探索達人兌換券」</strong>，
         向現場工作人員出示畫面，即可帶走限量柯山菁明信片或文創書籤！
-
       </div>
 
     </article>
 
   </div>
 
-  <!-- NFC 三地標集章進度面板 -->
-  <div id="nfc-progress-panel" class="nfc-stamp-board" aria-label="NFC 藍染尋寶集章進度">
-    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#d5bda0]/60">
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <span class="px-3 py-1 rounded-full bg-[#055c9d] text-[#fff0d5] text-xs font-bold tracking-wider">NFC 集章進度</span>
-        <h3 class="text-lg sm:text-xl font-bold text-[#203246] m-0">
-          目前闖關進度：<span id="nfc-progress-count" class="text-[#055c9d] font-black">0 / 3</span>
-        </h3>
-      </div>
+
+  <!-- 集章進度 -->
+  <div class="im-progress">
+
+    <div class="im-progress-header">
+
+      <h3 class="im-progress-title">
+        目前闖關進度：
+        <span class="im-progress-number">
+          <span id="im-count">0</span>/3
+        </span>
+      </h3>
+
       <button
-        id="btn-reset-nfc-stamps"
         type="button"
-        class="text-xs text-[#77766f] hover:text-[#203246] underline underline-offset-4 bg-transparent border-0 cursor-pointer px-2 py-1 rounded transition"
+        class="im-reset"
+        id="im-reset"
+        aria-label="重置闖關進度"
       >
-        重置闖關進度（下一位體驗）
+        <span>重置闖關進度</span>
+        <span class="im-reset-icon">↻</span>
       </button>
+
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <!-- 印章 1：民權老街 -->
-      <div class="nfc-stamp-card" data-nfc-stamp="street">
-        <div class="nfc-stamp-seal" aria-hidden="true">🏛️</div>
-        <div class="font-bold text-sm text-[#203246]">【民權老街】印章</div>
-        <div class="nfc-stamp-status text-xs font-semibold text-[#77766f] mt-1">未解鎖 · 等待 NFC 感應</div>
-      </div>
 
-      <!-- 印章 2：百年染缸 -->
-      <div class="nfc-stamp-card" data-nfc-stamp="pot">
-        <div class="nfc-stamp-seal" aria-hidden="true">🧪</div>
-        <div class="font-bold text-sm text-[#203246]">【百年染缸】印章</div>
-        <div class="nfc-stamp-status text-xs font-semibold text-[#77766f] mt-1">未解鎖 · 等待 NFC 感應</div>
-      </div>
+    <!-- 地標集章按鈕 -->
+    <div class="im-stamp-list">
 
-      <!-- 印章 3：三峽染工坊 -->
-      <div class="nfc-stamp-card" data-nfc-stamp="workshop">
-        <div class="nfc-stamp-seal" aria-hidden="true">🧵</div>
-        <div class="font-bold text-sm text-[#203246]">【三峽染工坊】印章</div>
-        <div class="nfc-stamp-status text-xs font-semibold text-[#77766f] mt-1">未解鎖 · 等待 NFC 感應</div>
-      </div>
-    </div>
-
-    <div class="mt-5 pt-4 border-t border-[#d5bda0]/50 flex flex-wrap items-center justify-between gap-3">
-      <p id="nfc-progress-hint" class="text-xs sm:text-sm text-[#77766f] m-0">
-        請使用手機 NFC 感應展板上的三個地標貼片，集滿 3 枚印章即可解鎖達人好禮兌換券！
-      </p>
       <button
-        id="btn-open-nfc-voucher"
         type="button"
-        class="hidden px-4 py-2 rounded-xl bg-[#055c9d] hover:bg-[#04497d] text-[#fff0d5] text-xs sm:text-sm font-bold shadow transition cursor-pointer active:scale-95"
+        class="im-stamp"
+        data-stamp="0"
+        data-marker="street"
+        aria-pressed="false"
       >
-        ✨ 開啟「三峽藍染探索達人」兌換券
+        <span class="im-stamp-name">民權老街</span>
+        <span class="im-stamp-status">未解鎖</span>
       </button>
+
+      <button
+        type="button"
+        class="im-stamp"
+        data-stamp="1"
+        data-marker="pot"
+        aria-pressed="false"
+      >
+        <span class="im-stamp-name">百年染缸</span>
+        <span class="im-stamp-status">未解鎖</span>
+      </button>
+
+      <button
+        type="button"
+        class="im-stamp"
+        data-stamp="2"
+        data-marker="workshop"
+        aria-pressed="false"
+      >
+        <span class="im-stamp-name">三峽染工坊</span>
+        <span class="im-stamp-status">未解鎖</span>
+      </button>
+
     </div>
+
+
+    <!-- 集滿提示 -->
+    <div
+      class="im-success"
+      id="im-success"
+      role="status"
+      aria-live="polite"
+    >
+      <strong>恭喜完成全部挑戰！</strong>
+      <br>
+      你已成功解鎖「三峽藍染探索達人兌換券」！
+      <br>
+      憑本畫面可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份。
+      <br>
+      <div id="im-voucher-code" class="im-voucher-code" aria-label="探索達人憑證編號">憑證編號：#SANXIA-000000</div>
+    </div>
+
   </div>
 
-</div>
 
-    </section>
-    <!-- ========== 區段 4：展場限定・O2O 實體互動挑戰與 NFC 集章進度 結束 ========== -->
+  <!-- 底部提示 -->
+  <footer class="im-footer">
+
+    <p class="im-footer-text">
+      請使用手機 NFC 感應展板上的三個地標貼片，
+      <br>
+      集滿 3 枚印章即可解鎖達人好禮兌換券！
+    </p>
+
+  </footer>
+
+</div>
+</section>
+    <!-- ========== 區段 4：展場限定・O2O 實體互動挑戰與雙軌集章 (indigo-mission-ui) 結束 ========== -->
 
     <!-- NFC 感應成功慶祝提示 Toast -->
     <div
@@ -991,49 +1230,6 @@
       aria-live="polite"
       class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[1200] max-w-md w-[92%] px-4 py-3 rounded-2xl bg-[#055c9d] text-[#fff0d5] border-2 border-[#d5bda0] shadow-2xl text-xs sm:text-sm font-bold text-center transition-all duration-300"
     ></div>
-
-    <!-- ==========================================================================
-       彈出視窗 0：三峽藍染探索達人兌換券 (nfcVoucherModal)
-       ========================================================================== -->
-    <dialog
-      id="nfcVoucherModal"
-      onclick="if (event.target === this) this.close();"
-      class="rounded-3xl p-0 max-w-lg w-[92%] backdrop:bg-slate-900/75 border-none shadow-2xl"
-    >
-      <div class="p-6 sm:p-8 bg-[#fff0d5] rounded-3xl border-4 border-[#055c9d] text-center space-y-4">
-        <div class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#7a9a76] text-white text-xs font-bold tracking-wider">
-          O2O 實體集章任務達成 · 3 / 3
-        </div>
-
-        <h3 class="text-xl sm:text-2xl font-black font-heading text-[#203246] leading-snug">
-          ✨ 恭喜成為「三峽藍染探索達人」✨
-        </h3>
-
-        <div class="p-4 rounded-2xl bg-white border-2 border-[#d5bda0] space-y-2 shadow-inner">
-          <div class="text-xs font-semibold text-[#77766f]">專屬探索編號</div>
-          <div id="nfc-voucher-code" class="text-2xl font-black tracking-widest text-[#055c9d] font-mono">
-            #SANXIA-000000
-          </div>
-          <p class="text-xs sm:text-sm font-medium text-[#203246] leading-relaxed pt-1">
-            憑本畫面可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-[#055c9d]">
-          <span class="px-2.5 py-1 rounded-full bg-white border border-[#055c9d]/30">🏛️ 民權老街 ✓</span>
-          <span class="px-2.5 py-1 rounded-full bg-white border border-[#055c9d]/30">🧪 百年染缸 ✓</span>
-          <span class="px-2.5 py-1 rounded-full bg-white border border-[#055c9d]/30">🧵 三峽染工坊 ✓</span>
-        </div>
-
-        <button
-          id="btn-close-nfc-voucher"
-          type="button"
-          class="w-full py-3 rounded-xl bg-[#055c9d] hover:bg-[#044a7e] text-[#fff0d5] text-sm font-bold shadow-lg transition cursor-pointer active:scale-95"
-        >
-          收起兌換券，繼續體驗 AR
-        </button>
-      </div>
-    </dialog>
 
     <!-- ==========================================================================
        彈出視窗 1：AR 標記圖卡下載與列印中心 (arMarkersModal)
@@ -1313,7 +1509,7 @@
         </div>
 
         <p id="widget-dialog-text" class="text-xs text-slate-700 leading-relaxed mb-3">
-          對準三張 AR 標記圖卡，我就能從圖卡裡跳出來為你解說喔！點擊右下角相機來跟我合照一張吧！📸
+          對準三張 AR 標記圖卡，我就能從圖卡裡跳出來為你解說喔！點擊右下角相機來跟我合照一張吧！
         </p>
 
         <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brand-lavender/40 text-[11px]">
