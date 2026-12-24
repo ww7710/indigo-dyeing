@@ -1,0 +1,372 @@
+一、NFC 跳轉自動捲動（加在 js/A_ar.js）
+目前集章區段已有現成 ID #indigo-mission-ui。當網址帶有 nfc=1（例如 ?marker=street&nfc=1#indigo-mission-ui）時，在頁面穩定載入後自動平滑捲動至該區段：
+【JavaScript】
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('nfc') === '1') {
+    const target = document.getElementById('indigo-mission-ui');
+    if (target) {
+      setTimeout(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+    }
+  }
+});
+
+
+二、HTML 結構（加入 ar.html 的 #indigo-mission-ui 內）
+1. 在原本 #im-success 區塊內新增「重開彈窗」按鈕
+【HTML】
+<div class="im-success" id="im-success" role="status" aria-live="polite">
+  <strong>恭喜完成全部挑戰！</strong>
+  <br>
+  你已成功解鎖「三峽藍染探索達人兌換券」！
+  <br>
+  憑本畫面可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份。
+  <br>
+  <div id="im-voucher-code" class="im-voucher-code" aria-label="探索達人憑證編號">憑證編號：#SANXIA-000000</div>
+  <br>
+  <button type="button" id="im-open-modal-btn" class="im-open-modal-btn">
+    查看 / 下載我的兌換券
+  </button>
+</div>
+
+2. 在 </section>（#indigo-mission-ui 結尾）之前加入兩個彈窗
+【HTML】
+<!-- 挑戰成功｜兌換券彈出視窗 -->
+<div class="im-modal-overlay" id="im-modal" aria-hidden="true">
+  <div class="im-modal-card"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="im-modal-title">
+
+    <button type="button" class="im-modal-close" id="im-modal-close" aria-label="關閉兌換券">×</button>
+
+    <h2 id="im-modal-title" class="im-modal-heading">恭喜完成全部挑戰！</h2>
+
+    <div class="im-character">
+      <img src="./images/logo.png" alt="柯山菁 Logo" class="im-character-img">
+    </div>
+
+    <div class="im-modal-unlocked">
+      <h3>你已成功解鎖</h3>
+      <div class="im-coupon-title">三峽藍染探索達人兌換券</div>
+    </div>
+
+    <p class="im-modal-description">
+      憑本券可至現場攤位兌換限量<br>
+      「柯山菁」藍染主題明信片或文創書籤乙份。
+    </p>
+
+    <div class="im-code-box">
+      <span class="im-code-label">憑證編號</span>
+      <strong id="im-coupon-code">#SANXIA-000000</strong>
+    </div>
+
+    <button type="button" id="im-download-coupon" class="im-download-btn">
+      下載兌換券（PNG）
+    </button>
+
+    <p class="im-modal-note">請下載或截圖保存此畫面，並於兌換時出示。</p>
+  </div>
+</div>
+
+<!-- 離開前保存提醒 -->
+<div class="im-confirm-overlay" id="im-confirm" aria-hidden="true">
+  <div class="im-confirm-card"
+       role="alertdialog"
+       aria-modal="true"
+       aria-labelledby="im-confirm-title">
+
+    <div class="im-confirm-icon">!</div>
+    <h3 id="im-confirm-title">等等！別忘記保存兌換券喔！</h3>
+    <p>
+      建議先點擊「下載兌換券」或截圖保存，<br>
+      方便至現場攤位出示兌換。
+    </p>
+
+    <div class="im-confirm-actions">
+      <button type="button" id="im-back-to-coupon" class="im-confirm-back">返回保存</button>
+      <button type="button" id="im-confirm-leave" class="im-confirm-leave">我已保存，確認離開</button>
+    </div>
+  </div>
+</div>
+
+三、CSS 樣式
+/* 重開彈窗按鈕 */
+#indigo-mission-ui .im-open-modal-btn {
+  margin-top: 14px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+#indigo-mission-ui .im-open-modal-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+
+/* 彈窗背景遮罩 */
+#indigo-mission-ui .im-modal-overlay,
+#indigo-mission-ui .im-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(20, 29, 38, 0.62);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 99990;
+  overflow-y: auto;
+  backdrop-filter: blur(3px);
+}
+#indigo-mission-ui .im-confirm-overlay {
+  z-index: 99995;
+}
+#indigo-mission-ui .im-modal-overlay.active,
+#indigo-mission-ui .im-confirm-overlay.active {
+  display: flex;
+  animation: imFadeIn 0.22s ease;
+}
+@keyframes imFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 兌換券主卡片 */
+#indigo-mission-ui .im-modal-card {
+  position: relative;
+  width: min(100%, 440px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: clamp(22px, 4vw, 32px);
+  border: 3px solid var(--green);
+  border-radius: 20px;
+  background: var(--cream);
+  color: var(--dark);
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+#indigo-mission-ui .im-modal-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--beige);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--dark);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+#indigo-mission-ui .im-modal-close:hover {
+  background: var(--beige);
+  color: #fff;
+  transform: rotate(90deg);
+}
+#indigo-mission-ui .im-modal-heading {
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 900;
+  color: #1f4d2e;
+  margin: 8px 34px 16px;
+}
+
+/* Logo 圖片 */
+#indigo-mission-ui .im-character {
+  width: clamp(104px, 28vw, 136px);
+  aspect-ratio: 1;
+  margin: 0 auto 14px;
+  padding: 10px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--beige);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+#indigo-mission-ui .im-character-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 解鎖文字 */
+#indigo-mission-ui .im-modal-unlocked h3 {
+  font-size: clamp(16px, 3.6vw, 19px);
+  font-weight: 700;
+  color: var(--gray);
+  margin: 0 0 6px;
+}
+#indigo-mission-ui .im-coupon-title {
+  color: var(--blue);
+  font-size: clamp(21px, 4.8vw, 27px);
+  font-weight: 900;
+  line-height: 1.35;
+}
+#indigo-mission-ui .im-modal-description {
+  color: var(--dark);
+  font-size: clamp(14px, 3.4vw, 16px);
+  line-height: 1.7;
+  margin: 12px 0 18px;
+}
+
+/* 憑證編號框 */
+#indigo-mission-ui .im-code-box {
+  width: min(100%, 360px);
+  margin: 0 auto 16px;
+  padding: 10px 16px;
+  background: #fff;
+  border: 2px solid var(--blue);
+  border-radius: 999px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#indigo-mission-ui .im-code-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+}
+#indigo-mission-ui #im-coupon-code {
+  font-family: Arial, monospace;
+  font-size: clamp(18px, 4.5vw, 22px);
+  font-weight: 900;
+  color: var(--blue);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* 下載按鈕 */
+#indigo-mission-ui .im-download-btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(5, 92, 157, 0.25);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+#indigo-mission-ui .im-download-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+#indigo-mission-ui .im-modal-note {
+  font-size: 13px;
+  margin: 12px 0 0;
+  color: var(--gray);
+}
+
+/* 離開前提醒卡片 */
+#indigo-mission-ui .im-confirm-card {
+  width: min(100%, 360px);
+  padding: 26px 22px;
+  border-radius: 18px;
+  background: #fff8eb;
+  border: 2px solid var(--beige);
+  color: var(--dark);
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+#indigo-mission-ui .im-confirm-icon {
+  width: 46px;
+  height: 46px;
+  border: 3px solid var(--beige);
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  color: var(--terracotta);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 40px;
+}
+#indigo-mission-ui .im-confirm-card h3 {
+  font-size: clamp(19px, 4vw, 23px);
+  font-weight: 800;
+  margin: 6px 0 10px;
+}
+#indigo-mission-ui .im-confirm-card p {
+  color: var(--gray);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+#indigo-mission-ui .im-confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+#indigo-mission-ui .im-confirm-actions button {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#indigo-mission-ui .im-confirm-back {
+  border: 2px solid var(--blue);
+  color: var(--blue);
+  background: #fff;
+}
+#indigo-mission-ui .im-confirm-leave {
+  border: none;
+  background: var(--green);
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  #indigo-mission-ui .im-modal-overlay,
+  #indigo-mission-ui .im-confirm-overlay {
+    padding: 12px;
+  }
+  #indigo-mission-ui .im-modal-card {
+    padding: 20px 16px;
+  }
+}
+
+
+四、JavaScript 整合規格（整合進 js/A_ar.js）
+請在 js/A_ar.js 現有的集章與憑證編號邏輯旁接入以下功能：
+
+憑證編號同步：讀取 js/A_ar.js 既有寫入 #im-voucher-code 的 #SANXIA-XXXXXX 編號（由 localStorage 保存，僅在點擊 #im-reset 時清除），同步填入 #im-coupon-code。
+
+自動與手動開啟彈窗：
+
+當 3 枚印章集滿時，自動呼叫 openCouponModal() 顯示 #im-modal、aria-hidden="false"、鎖定 document.body.style.overflow = 'hidden'。
+
+點擊 #im-open-modal-btn 可隨時再次開啟 #im-modal。
+
+離開前提醒：點擊 #im-modal-close、點擊 #im-modal 遮罩或按下 Esc 時，不直接關閉，而是顯示 #im-confirm；點擊 #im-back-to-coupon 返回兌換券；點擊 #im-confirm-leave 才關閉兩個彈窗並恢復 document.body.style.overflow = ''。
+
+Canvas 下載兌換券（PNG）：點擊 #im-download-coupon 時，使用 HTML5 Canvas（例如 900 × 1120）繪製奶油白 #fff0d5 背景、草木綠 #7a9a76 邊框、./images/logo.png、標題、說明文字與圓角框內的憑證編號，觸發下載 三峽藍染兌換券_SANXIA-XXXXXX.png；若圖片載入失敗 (onerror) 仍需降級輸出純文字版兌換券。
+
+五、修改後驗證步驟
+依序開啟 ?marker=street&nfc=1#indigo-mission-ui、?marker=pot&nfc=1#indigo-mission-ui、?marker=workshop&nfc=1#indigo-mission-ui，確認頁面會自動平滑捲動到 #indigo-mission-ui 並完成集章。
+
+第 3 枚解鎖後確認 #im-modal 自動彈出、編號與 #im-voucher-code 一致、下載的 PNG 內容正確。
+
+測試右上角 × 與 Esc 會先跳出 #im-confirm，確認離開後仍可透過 #im-open-modal-btn 重新打開。
+
+點擊 #im-reset 後確認進度歸零、舊憑證編號被清除。

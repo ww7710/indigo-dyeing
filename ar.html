@@ -529,6 +529,13 @@
     sans-serif;
   overflow-x: hidden;
   box-sizing: border-box;
+  scroll-margin-top: 84px;
+}
+
+@media (max-width: 991px) {
+  #indigo-mission-ui {
+    scroll-margin-top: 72px;
+  }
 }
 
 #indigo-mission-ui * {
@@ -1019,7 +1026,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   #indigo-mission-ui *,
-  #indigo-mission-ui *::before {
+  #indigo-mission-ui *::before,
+  #indigo-mission-ui *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -1038,6 +1046,324 @@
   font-size: clamp(14px, 1.8vw, 18px);
   font-weight: 800;
   letter-spacing: 0.08em;
+}
+
+#indigo-mission-ui .im-success-actions {
+  margin-top: 16px;
+}
+
+#indigo-mission-ui .im-open-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #254A64;
+  color: #fff0d5;
+  font-family: inherit;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(37, 74, 100, 0.25);
+  transition: background .2s ease, transform .18s ease;
+}
+
+#indigo-mission-ui .im-open-modal-btn:hover {
+  background: var(--blue);
+  transform: translateY(-2px);
+}
+
+#indigo-mission-ui .im-open-modal-btn:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   兌換券彈出視窗 (#im-modal) 與離開確認 (#im-confirm)
+========================================= */
+
+#indigo-mission-ui .im-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(32, 50, 70, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+#indigo-mission-ui .im-modal-backdrop.is-open {
+  display: flex;
+  animation: imFadeIn .22s ease;
+}
+
+#indigo-mission-ui .im-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 34, 48, 0.78);
+}
+
+#indigo-mission-ui .im-confirm-backdrop.is-open {
+  display: flex;
+  animation: imFadeIn .18s ease;
+}
+
+@keyframes imFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#indigo-mission-ui .im-modal-card {
+  position: relative;
+  width: min(94vw, 480px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #F7F1E7;
+  color: #254A64;
+  border: 3px solid #055c9d;
+  border-radius: 24px;
+  padding: 28px 22px 24px;
+  box-shadow: 0 24px 55px rgba(15, 35, 55, 0.36);
+  text-align: center;
+}
+
+#indigo-mission-ui .im-modal-accent {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  margin-bottom: 18px;
+  background: linear-gradient(
+    90deg,
+    #d5a58b 0% 25%,
+    #6996ad 25% 50%,
+    #d5bda0 50% 75%,
+    #aab99a 75% 100%
+  );
+}
+
+#indigo-mission-ui .im-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d5bda0;
+  border-radius: 50%;
+  background: #fff0d5;
+  color: #254A64;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s ease, transform .15s ease;
+}
+
+#indigo-mission-ui .im-modal-close:hover {
+  background: #d5bda0;
+  color: #ffffff;
+}
+
+#indigo-mission-ui .im-modal-close:focus-visible {
+  outline: 3px solid #055c9d;
+  outline-offset: 2px;
+}
+
+#indigo-mission-ui .im-modal-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #7a9a76;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+#indigo-mission-ui .im-modal-title {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 4.5vw, 28px);
+  font-weight: 900;
+  color: #254A64;
+  line-height: 1.3;
+}
+
+#indigo-mission-ui .im-modal-subtitle {
+  margin: 0 0 16px;
+  font-size: clamp(16px, 3.2vw, 19px);
+  font-weight: 800;
+  color: #055c9d;
+}
+
+#indigo-mission-ui .im-modal-logo-wrap {
+  width: 118px;
+  height: 118px;
+  margin: 0 auto 16px;
+  padding: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #d5bda0;
+  box-shadow: 0 8px 20px rgba(37, 74, 100, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#indigo-mission-ui .im-modal-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+#indigo-mission-ui .im-modal-desc {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #203246;
+}
+
+#indigo-mission-ui .im-modal-code-box {
+  margin: 0 auto 18px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #254A64;
+  color: #fff0d5;
+  border: 2px solid #055c9d;
+}
+
+#indigo-mission-ui .im-modal-code-label {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #d5bda0;
+  margin-bottom: 4px;
+}
+
+#indigo-mission-ui .im-modal-code-value {
+  font-family: Arial, monospace;
+  font-size: clamp(20px, 4vw, 24px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+#indigo-mission-ui .im-modal-download-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: #055c9d;
+  color: #fff0d5;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(5, 92, 157, 0.28);
+  transition: background .2s ease, transform .15s ease;
+}
+
+#indigo-mission-ui .im-modal-download-btn:hover {
+  background: #254A64;
+  transform: translateY(-2px);
+}
+
+#indigo-mission-ui .im-modal-download-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+#indigo-mission-ui .im-modal-tip {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #77766f;
+}
+
+#indigo-mission-ui .im-confirm-card {
+  width: min(92vw, 380px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #fff0d5;
+  color: #254A64;
+  border: 3px solid #c98264;
+  border-radius: 20px;
+  padding: 24px 20px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
+  text-align: center;
+}
+
+#indigo-mission-ui .im-confirm-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #254A64;
+}
+
+#indigo-mission-ui .im-confirm-desc {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #203246;
+}
+
+#indigo-mission-ui .im-confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#indigo-mission-ui .im-confirm-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 0;
+  transition: filter .15s ease;
+}
+
+#indigo-mission-ui .im-confirm-btn--primary {
+  background: #055c9d;
+  color: #fff0d5;
+}
+
+#indigo-mission-ui .im-confirm-btn--secondary {
+  background: #ffffff;
+  color: #254A64;
+  border: 2px solid #d5bda0;
+}
+
+#indigo-mission-ui .im-confirm-btn:hover {
+  filter: brightness(1.06);
+}
+
+@media (max-width: 480px) {
+  #indigo-mission-ui .im-modal-card {
+    padding: 24px 16px 20px;
+    border-radius: 20px;
+  }
+
+  #indigo-mission-ui .im-modal-logo-wrap {
+    width: 96px;
+    height: 96px;
+  }
 }
 
 </style>
@@ -1219,9 +1545,18 @@
       <br>
       你已成功解鎖「三峽藍染探索達人兌換券」！
       <br>
-      憑本畫面可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份。
+      憑本券可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份。
       <br>
       <div id="im-voucher-code" class="im-voucher-code" aria-label="探索達人憑證編號">憑證編號：#SANXIA-000000</div>
+      <div class="im-success-actions">
+        <button
+          type="button"
+          id="im-open-modal"
+          class="im-open-modal-btn"
+        >
+          查看 / 下載我的兌換券
+        </button>
+      </div>
     </div>
 
   </div>
@@ -1238,6 +1573,92 @@
 
   </footer>
 
+</div>
+
+<!-- 兌換券彈出視窗 (#im-modal) -->
+<div
+  id="im-modal"
+  class="im-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="im-modal-title"
+>
+  <div class="im-modal-card">
+    <div class="im-modal-accent" aria-hidden="true"></div>
+    <button
+      type="button"
+      id="im-modal-close"
+      class="im-modal-close"
+      aria-label="關閉兌換券視窗"
+    >
+      ×
+    </button>
+
+    <div class="im-modal-badge">3 / 3 印章集滿達成</div>
+    <h3 id="im-modal-title" class="im-modal-title">恭喜完成全部挑戰！</h3>
+    <p class="im-modal-subtitle">三峽藍染探索達人兌換券</p>
+
+    <div class="im-modal-logo-wrap">
+      <img
+        src="./images/logo.png"
+        alt="一抹藍・三峽藍染品牌標誌"
+        class="im-modal-logo"
+      />
+    </div>
+
+    <p class="im-modal-desc">
+      憑本券可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份。
+    </p>
+
+    <div class="im-modal-code-box">
+      <span class="im-modal-code-label">EXPLORER VOUCHER CODE</span>
+      <span id="im-modal-voucher-code" class="im-modal-code-value">#SANXIA-000000</span>
+    </div>
+
+    <button
+      type="button"
+      id="im-download-png"
+      class="im-modal-download-btn"
+    >
+      下載兌換券（PNG）
+    </button>
+    <p class="im-modal-tip">建議下載圖檔或截圖保存，方便至服務台核銷領獎</p>
+  </div>
+</div>
+
+<!-- 離開前確認提醒 (#im-confirm) -->
+<div
+  id="im-confirm"
+  class="im-confirm-backdrop"
+  role="alertdialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="im-confirm-title"
+  aria-describedby="im-confirm-desc"
+>
+  <div class="im-confirm-card">
+    <h4 id="im-confirm-title" class="im-confirm-title">尚未關閉兌換券</h4>
+    <p id="im-confirm-desc" class="im-confirm-desc">
+      別忘記下載或截圖保存兌換券喔！確定要暫時離開嗎？
+    </p>
+    <div class="im-confirm-actions">
+      <button
+        type="button"
+        id="im-confirm-stay"
+        class="im-confirm-btn im-confirm-btn--primary"
+      >
+        返回保存
+      </button>
+      <button
+        type="button"
+        id="im-confirm-leave"
+        class="im-confirm-btn im-confirm-btn--secondary"
+      >
+        我已保存，確認離開
+      </button>
+    </div>
+  </div>
 </div>
 </section>
     <!-- ========== 區段 4：展場限定・O2O 實體互動挑戰與雙軌集章 (indigo-mission-ui) 結束 ========== -->
