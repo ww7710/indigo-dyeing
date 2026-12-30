@@ -355,11 +355,22 @@ strong {
 }
 
 .navbar > .container {
+  width: 100%;
+  padding-left: 12px;
+  padding-right: 12px;
+  margin-left: auto;
+  margin-right: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 }
+
+@media (min-width: 576px) { .navbar > .container { max-width: 540px; } }
+@media (min-width: 768px) { .navbar > .container { max-width: 720px; } }
+@media (min-width: 992px) { .navbar > .container { max-width: 960px; } }
+@media (min-width: 1200px) { .navbar > .container { max-width: 1140px; } }
+@media (min-width: 1400px) { .navbar > .container { max-width: 1320px; } }
 
 .nav-logo {
   font-size: 20px;
@@ -401,18 +412,51 @@ strong {
 }
 
 .navbar-nav .nav-link {
-  display: block;
-  color: var(--c-white);
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  color: rgba(255, 255, 255, 0.88);
   font-size: var(--size-nav);
   font-weight: var(--w-mid);
-  padding-top: 15px;
-  padding-bottom: 15px;
+  padding: 10px 0;
   text-decoration: none;
+  transition: color 0.28s ease, text-shadow 0.28s ease;
 }
 
-.navbar-nav .nav-link.active,
-.navbar-nav .nav-link:hover {
-  color: var(--c-main);
+.navbar-nav .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5bbcff 0%, #8fd3ff 50%, #5bbcff 100%);
+  box-shadow: 0 0 8px rgba(91, 188, 255, 0.65);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus-visible,
+.navbar-nav .nav-link.active {
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(143, 211, 255, 0.72), 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.navbar-nav .nav-link:hover::after,
+.navbar-nav .nav-link:focus-visible::after,
+.navbar-nav .nav-link.active::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-nav .nav-link,
+  .navbar-nav .nav-link::after {
+    transition: none;
+  }
 }
 
 /* 漢堡選單按鈕 (僅於寬度 < 992px 顯示) */
@@ -511,8 +555,12 @@ strong {
     flex-direction: row;
   }
   .navbar-expand-lg .navbar-nav .nav-link {
-    padding-right: 20px;
-    padding-left: 20px;
+    padding: 15px 0;
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+  .navbar-expand-lg .navbar-nav .nav-link::after {
+    bottom: 8px;
   }
 }
 

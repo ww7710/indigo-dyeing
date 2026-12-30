@@ -56,7 +56,7 @@ const MARKERS_DB = {
     desc: '清代三峽染業極盛時期，民權街上匯聚數十家染坊，立面山牆至今仍完好保留著「染」、「布」等精美商號刻字泥塑，是全台保存最完整的商業染坊老街！',
     dialog: '歡迎來到三峽民權老街！快抬頭看看這排紅磚圓拱廊——百年前這條街上可是染布名店林立，每棟華麗山牆裡都藏著當年的「商業密碼」喔！✨',
     actionLabel: '🏛️ 探索老街山牆立面特色',
-    targetNotes: '特徵檔：ar_marker_street.mind · 巴洛克風立面山牆、紅磚牌樓拱門',
+    targetNotes: '關鍵元素 · 巴洛克風立面山牆、紅磚牌樓拱門',
     hudData: {
       location: '新北市三峽區民權街 84 號',
       era: '清道光年間至日治大正時期',
@@ -75,7 +75,7 @@ const MARKERS_DB = {
     desc: '沈睡於老街巷弄地底下的百年陶缸與沉澱石槽，是見證北台灣天然發酵染色的活古蹟！透過微生物還原與空氣氧化，成就獨一無二的湛藍魔法。',
     dialog: '快湊近看這口百年大陶缸！猜猜看，缸裡的藍草染液一開始其實是「黃綠色」的？只要遇見空氣中的氧氣，就會瞬間施展變色魔法變成深邃靛藍！',
     actionLabel: ' 觀看 3D 染缸五階段發酵',
-    targetNotes: '特徵檔：ar_marker_pot.mind · 巨大陶製染缸口、沉澱石槽、發酵沫',
+    targetNotes: '關鍵元素 · 巨大陶製染缸口、沉澱石槽、發酵沫',
     hudData: {
       location: '老街歷史巷弄古染坊遺址',
       chemical: 'Indican ➔ Leuco-Indigo ➔ Indigo',
@@ -94,7 +94,7 @@ const MARKERS_DB = {
     desc: '三峽在地藍染復育的心臟！由三角湧文化協進會推動，結合在地匠人與現代青年設計，提供扎染、夾染、型染等生活織品體驗與文創展售。',
     dialog: '歡迎來到我的秘密基地「三峽染工坊」！這裡傳承了最道地的藍染五大技法，同樣一塊白布，用不同綁法就能染出千變萬化的星空與花紋喔！',
     actionLabel: '飄揚三峽藍染五大技法',
-    targetNotes: '特徵檔：ar_marker_workshop.mind · 工坊迎賓木匾、懸掛藍染布幔',
+    targetNotes: '關鍵元素 · 工坊迎賓木匾、懸掛藍染布幔',
     hudData: {
       location: '新北市三峽區中山路 20 號',
       technique: '扎染、夾染、縫染、段染、型染',
@@ -661,19 +661,19 @@ function createXiaoRanController(targetScene, targetCamera) {
       vatAnim.lastStage = currentStage;
       if (currentStage === 1) {
         vatAnim.targetColor.setHex(0x7dd3fc);
-        setVatDialogStage(1, '【階段 1／5 · 清水靜置】先於百年古陶缸注入清澈水波，讓水質環境靜置安定！💧');
+        setVatDialogStage(1, '【步驟一 · 清水靜置】先於百年古陶缸注入清澈水波，讓水質環境靜置安定！');
       } else if (currentStage === 2) {
         vatAnim.targetColor.setHex(0xa3e635);
-        setVatDialogStage(2, '【階段 2／5 · 加入藍草葉】投入翠綠三峽大菁（馬藍）葉片浸泡萃取，清水漸轉為淡黃綠色！🌿');
+        setVatDialogStage(2, '【步驟二 · 加入藍草葉】投入翠綠三峽大菁（馬藍）葉片浸泡萃取，清水漸轉為淡黃綠色！');
       } else if (currentStage === 3) {
         vatAnim.targetColor.setHex(0x65a30d);
-        setVatDialogStage(3, '【階段 3／5 · 加入鹼液、糖與米酒】倒入石灰鹼液與糖分米酒促進微生物發酵，化為濃稠混濁的黃綠還原液！🍶');
+        setVatDialogStage(3, '【步驟三 · 加入鹼液、糖與米酒】倒入石灰鹼液與糖分米酒促進微生物發酵，化為濃稠混濁的黃綠還原液！');
       } else if (currentStage === 4) {
         vatAnim.targetColor.setHex(0x0d9488);
-        setVatDialogStage(4, '【階段 4／5 · 木棍攪缸打氧】木棍伸入缸內畫圓攪動掀起漩渦波紋，將空氣氧分子充分帶入染液！🪵');
+        setVatDialogStage(4, '【步驟四· 木棍攪缸打氧】木棍伸入缸內畫圓攪動掀起漩渦波紋，將空氣氧分子充分帶入染液！');
       } else if (currentStage === 5) {
         vatAnim.targetColor.setHex(0x1e3a8a);
-        setVatDialogStage(5, '【階段 5／5 · 氧化變色與藍染之花】染液氧化轉為深邃飽滿「三峽靛藍」，中央綻放綿密「藍染之花」！✨');
+        setVatDialogStage(5, '【步驟五 · 氧化變色與藍染之花】染液氧化轉為深邃飽滿「三峽靛藍」，中央綻放綿密「藍染之花」！');
       } else {
         // 五階段展演完成：染缸平滑回正，小染平滑切回 pointing
         vatAnim.isRunning = false;
