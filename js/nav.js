@@ -1,6 +1,6 @@
 /**
  * 一抹藍・染出傳統新潮流｜三峽藍染文化數位推廣專題
- * 全站原生互動控制核心 (js/custom.js - 無 jQuery / 無 Bootstrap JS 依賴)
+ * 全站原生互動控制核心 (js/nav.js - 無 jQuery / 無 Bootstrap JS 依賴)
  * 功能包含：導覽列黏滯陰影、手機版漢堡選單開關、平滑錨點捲動與區段偵測、頁籤切換
  */
 
@@ -66,9 +66,9 @@ function initMobileMenuToggle() {
 function initSmoothAnchorNavigation() {
   const navbar = document.querySelector(".navbar");
   const navScrollLinks = Array.from(
-    document.querySelectorAll(".navbar-nav .nav-item .click-scroll")
+    document.querySelectorAll(".navbar-nav .nav-item .nav-link")
   );
-  const customLinks = Array.from(document.querySelectorAll(".custom-link"));
+  const customLinks = Array.from(document.querySelectorAll(".smooth-link"));
 
   // 共用平滑捲動計算函式（扣除固定導覽列高度）
   const scrollToTarget = (hash) => {
@@ -87,7 +87,7 @@ function initSmoothAnchorNavigation() {
     return true;
   };
 
-  // 綁定頁面內錨點按鈕點擊事件 (.custom-link 與 .click-scroll)
+  // 綁定頁面內錨點按鈕點擊事件 (.smooth-link 與 .nav-link)
   [...new Set([...navScrollLinks, ...customLinks])].forEach((link) => {
     link.addEventListener("click", (e) => {
       const href = link.getAttribute("href");

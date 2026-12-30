@@ -39,28 +39,28 @@
   --body-accent: var(--color-indigo-navy);
 
   /* 系統內建無襯線字型堆疊（零外部字型依賴） */
-  --body-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
-  --font-heading: var(--body-font-family);
-  --font-body: var(--body-font-family);
+  --font-text: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  --font-heading: var(--font-text);
+  --font-body: var(--font-text);
 
   /* 頁首導覽列與頁尾色彩主題 */
-  --navbar-bg-color: var(--color-indigo-navy);
-  --primary-color: var(--color-terracotta);
-  --white-color: #ffffff;
-  --dark-color: var(--color-dark-text);
-  --section-bg-color: transparent;
-  --p-color: var(--color-text-muted);
-  --menu-font-size: 16px;
-  --copyright-text-font-size: 16px;
-  --font-weight-medium: 500;
-  --font-weight-bold: 700;
+  --c-nav-bg: var(--color-indigo-navy);
+  --c-main: var(--color-terracotta);
+  --c-white: #ffffff;
+  --c-dark: var(--color-dark-text);
+  --c-bg-soft: transparent;
+  --c-text: var(--color-text-muted);
+  --size-nav: 16px;
+  --size-copy: 16px;
+  --w-mid: 500;
+  --w-bold: 700;
 }
 
 /* 全站基礎設定 */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
-  font-family: var(--body-font-family);
+  font-family: var(--font-text);
   background-color: var(--bg-page-base);
   color: var(--dark-text);
 }
@@ -73,7 +73,7 @@ body {
   background-color: var(--color-cream-white);
   min-height: 100vh;
   position: relative;
-  font-family: var(--body-font-family);
+  font-family: var(--font-text);
   color: var(--dark-text);
   line-height: 1.65;
   margin: 0;
@@ -82,12 +82,12 @@ body {
 
 /* 全站標題與內文字型統一 */
 h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
-  font-family: var(--body-font-family);
+  font-family: var(--font-text);
 }
 
 /* 標題強調純色文字規範 */
 .titleA,
-.hero .titleA {
+.banner-area .titleA {
   color: var(--color-indigo-navy, #055c9d) !important;
   text-decoration: none;
   font-weight: 700;
@@ -113,7 +113,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
 }
 
 .navbar .container,
-.site-footer .container {
+.page-bottom .container {
   width: 100%;
   max-width: 1320px;
   margin-left: auto;
@@ -122,7 +122,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   padding-right: 15px;
 }
 
-.navbar-brand {
+.nav-logo {
   font-size: 20px;
   line-height: 1.2rem;
   font-weight: 700;
@@ -134,11 +134,11 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   gap: 10px;
 }
 
-.navbar-brand:hover {
+.nav-logo:hover {
   color: #ffffff;
 }
 
-.brand-logo {
+.logo-img {
   width: auto;
   height: 42px;
   max-height: 42px;
@@ -146,10 +146,10 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   vertical-align: middle;
 }
 
-.brand-text {
+.logo-name {
   display: inline-block;
   vertical-align: middle;
-  font-family: var(--body-font-family);
+  font-family: var(--font-text);
   text-align: left;
 }
 
@@ -166,7 +166,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   padding-bottom: 15px;
   text-decoration: none;
   transition: color 0.3s;
-  font-family: var(--body-font-family);
+  font-family: var(--font-text);
 }
 
 .navbar-nav .nav-link:hover,
@@ -256,22 +256,22 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
 /* --------------------------------------------------------------------------
    3. 全站頁尾與返回頂部按鈕 (Footer & Back-to-Top)
    -------------------------------------------------------------------------- */
-.site-footer {
+.page-bottom {
   padding-top: 100px;
   padding-bottom: 100px;
   background-color: var(--color-indigo-navy);
-  font-family: var(--body-font-family);
+  font-family: var(--font-text);
 }
 
-.site-footer .navbar-brand {
+.page-bottom .nav-logo {
   color: var(--color-cream-white);
 }
 
-.site-footer .border-bottom {
+.page-bottom .border-bottom {
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
-.site-footer .footer-menu {
+.page-bottom .bottom-nav {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -280,13 +280,13 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   gap: 20px;
 }
 
-.site-footer .footer-menu-item {
+.page-bottom .bottom-nav-item {
   list-style: none;
 }
 
-.site-footer .footer-menu-link,
-.site-footer button.footer-menu-link,
-.site-footer a.footer-menu-link {
+.page-bottom .bottom-nav-link,
+.page-bottom button.bottom-nav-link,
+.page-bottom a.bottom-nav-link {
   font-size: 16px;
   display: inline-block;
   vertical-align: top;
@@ -302,19 +302,19 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   transition: all 0.3s;
 }
 
-.site-footer .footer-menu-link:hover,
-.site-footer button.footer-menu-link:hover,
-.site-footer a.footer-menu-link:hover {
+.page-bottom .bottom-nav-link:hover,
+.page-bottom button.bottom-nav-link:hover,
+.page-bottom a.bottom-nav-link:hover {
   color: var(--color-terracotta, #C77E63);
 }
 
-.site-footer .copyright-text {
+.page-bottom .copy-note {
   font-size: 16px;
   color: #EAE5DE;
   line-height: 1.6;
 }
 
-.site-footer .arrow-icon {
+.page-bottom .arrow-icon {
   background: #F7F1E7;
   border-radius: 100px;
   color: var(--color-indigo-navy);
@@ -332,7 +332,7 @@ h1, h2, h3, h4, h5, h6, .font-heading, .nav-logo, .hero-title {
   flex-shrink: 0;
 }
 
-.site-footer .arrow-icon:hover {
+.page-bottom .arrow-icon:hover {
   background: var(--color-terracotta, #C77E63);
   color: #ffffff;
 }
