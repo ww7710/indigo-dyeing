@@ -2144,7 +2144,7 @@ function initMissionScrollWidgetObserver() {
 }
 
 // ============================================================================
-// 11. 真實 NFC × AR 雙重驗證集章系統 (IIFE 隔離 + window.IndigoMission)
+// 11. 真實 NFC × AR 雙重驗證集章系統與專屬旅遊攻略下載 (IIFE 隔離 + window.IndigoMission)
 // ============================================================================
 (function initIndigoMissionModule() {
   const STORAGE_KEY = 'sanxia_indigo_mission_v2';
@@ -2153,6 +2153,23 @@ function initMissionScrollWidgetObserver() {
     street: '民權老街',
     pot: '百年染缸',
     workshop: '三峽染工坊'
+  };
+  const PRIZE_ROUTES = {
+    street: {
+      title: '文青慢旅｜三峽老街一日遊攻略',
+      src: './images/Prizes/Old Street Itinerary.png',
+      filename: '三峽藍染攻略_文青慢旅_三峽老街.png'
+    },
+    pot: {
+      title: '深度工藝｜百年染缸一日遊攻略',
+      src: './images/Prizes/Itinerary for Both Locations.png',
+      filename: '三峽藍染攻略_深度工藝_百年染缸.png'
+    },
+    workshop: {
+      title: '親子手作｜三峽染坊一日遊攻略',
+      src: './images/Prizes/Workshop Schedule.png',
+      filename: '三峽藍染攻略_親子手作_三峽染坊.png'
+    }
   };
   const NFC_UNLOCK_MESSAGES = {
     street: '🎉 感應成功！解鎖【民權老街】印章，一起探索山牆刻字故事吧！',
@@ -2167,7 +2184,7 @@ function initMissionScrollWidgetObserver() {
   function createEmptyStore() {
     return {
       stamps: { street: false, pot: false, workshop: false },
-      voucherCode: null
+      lastMarker: null
     };
   }
 
@@ -2183,9 +2200,7 @@ function initMissionScrollWidgetObserver() {
           pot: Boolean(parsed?.stamps?.pot),
           workshop: Boolean(parsed?.stamps?.workshop)
         },
-        voucherCode: typeof parsed?.voucherCode === 'string' && parsed.voucherCode.trim()
-          ? parsed.voucherCode.trim()
-          : null
+        lastMarker: STAMP_KEYS.includes(parsed?.lastMarker) ? parsed.lastMarker : null
       };
     } catch (_) {
       return empty;
@@ -2200,12 +2215,11 @@ function initMissionScrollWidgetObserver() {
     }
   }
 
-  function generateSanxiaVoucherCode() {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    const ss = String(now.getSeconds()).padStart(2, '0');
-    return `#SANXIA-${hh}${mm}${ss}`;
+  function resolvePrizeRoute(store) {
+    const markerKey = store?.lastMarker && PRIZE_ROUTES[store.lastMarker]
+      ? store.lastMarker
+      : 'workshop';
+    return PRIZE_ROUTES[markerKey];
   }
 
   function getUnlockedCount(store) {
@@ -2239,8 +2253,9 @@ function initMissionScrollWidgetObserver() {
     const count = getUnlockedCount(store);
     const countEl = root.querySelector('#im-count');
     const successEl = root.querySelector('#im-success');
-    const voucherCodeEl = root.querySelector('#im-voucher-code');
-    const modalCodeEl = root.querySelector('#im-modal-voucher-code');
+    const successRouteEl = root.querySelector('#im-success-route');
+    const modalSubtitleEl = root.querySelector('#im-modal-subtitle');
+    const modalPreviewEl = root.querySelector('#im-modal-preview');
     const stampBtns = root.querySelectorAll('.im-stamp');
 
     if (countEl) {
@@ -2261,19 +2276,20 @@ function initMissionScrollWidgetObserver() {
     });
 
     const isCompleted = count === STAMP_KEYS.length;
-    if (isCompleted && !store.voucherCode) {
-      store.voucherCode = generateSanxiaVoucherCode();
-      writeStore(store);
-    }
+    const prize = resolvePrizeRoute(store);
+    const encodedSrc = encodeURI(prize.src);
 
-    if (voucherCodeEl) {
-      voucherCodeEl.textContent = store.voucherCode
-        ? `憑證編號：${store.voucherCode}`
-        : '憑證編號：尚未解鎖';
+    if (successRouteEl) {
+      successRouteEl.textContent = prize.title;
     }
-
-    if (modalCodeEl) {
-      modalCodeEl.textContent = store.voucherCode || '#SANXIA-000000';
+    if (modalSubtitleEl) {
+      modalSubtitleEl.textContent = prize.title;
+    }
+    if (modalPreviewEl) {
+      if (modalPreviewEl.getAttribute('src') !== encodedSrc) {
+        modalPreviewEl.setAttribute('src', encodedSrc);
+      }
+      modalPreviewEl.setAttribute('alt', `${prize.title} 預覽圖`);
     }
 
     if (successEl) {
@@ -2304,7 +2320,7 @@ function initMissionScrollWidgetObserver() {
     }
   }
 
-  function openVoucherModal() {
+  function openPrizeModal() {
     const modal = document.getElementById('im-modal');
     if (!modal) return;
     renderMissionUI();
@@ -2325,7 +2341,7 @@ function initMissionScrollWidgetObserver() {
     }
   }
 
-  function requestCloseVoucherModal() {
+  function requestClosePrizeModal() {
     const modal = document.getElementById('im-modal');
     const confirmEl = document.getElementById('im-confirm');
     if (!modal || !modal.classList.contains('is-open')) return;
@@ -2371,245 +2387,47 @@ function initMissionScrollWidgetObserver() {
     }
   }
 
-  function loadImageSafe(src, timeoutMs = 2500) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      let settled = false;
-      const done = (ok) => {
-        if (settled) return;
-        settled = true;
-        resolve(ok ? { ok: true, img } : { ok: false, img: null });
-      };
-      const timer = setTimeout(() => done(false), timeoutMs);
-      img.onload = () => {
-        clearTimeout(timer);
-        done(img.naturalWidth > 0 && img.naturalHeight > 0);
-      };
-      img.onerror = () => {
-        clearTimeout(timer);
-        done(false);
-      };
-      img.src = src;
-    });
+  function triggerBrowserDownload(href, filename) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
-  function drawRoundedRectPath(ctx, x, y, w, h, r) {
-    const radius = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y);
-    ctx.arcTo(x + w, y, x + w, y + h, radius);
-    ctx.arcTo(x + w, y + h, x, y + h, radius);
-    ctx.arcTo(x, y + h, x, y, radius);
-    ctx.arcTo(x, y, x + w, y, radius);
-    ctx.closePath();
-  }
-
-  function drawWrappedCenteredText(ctx, text, cx, startY, maxWidth, lineHeight) {
-    const chars = Array.from(text);
-    let line = '';
-    let y = startY;
-    for (let i = 0; i < chars.length; i++) {
-      const testLine = line + chars[i];
-      if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
-        ctx.fillText(line, cx, y);
-        line = chars[i];
-        y += lineHeight;
-      } else {
-        line = testLine;
-      }
-    }
-    if (line) {
-      ctx.fillText(line, cx, y);
-      y += lineHeight;
-    }
-    return y;
-  }
-
-  async function downloadVoucherPng(customLogoSrc = './images/logo.png') {
+  async function downloadPrizePng() {
     const downloadBtn = document.getElementById('im-download-png');
     if (downloadBtn) downloadBtn.disabled = true;
 
+    const store = readStore();
+    const prize = resolvePrizeRoute(store);
+    const encodedUrl = encodeURI(prize.src);
+
     try {
-      const store = readStore();
-      if (!store.voucherCode) {
-        store.voucherCode = generateSanxiaVoucherCode();
-        writeStore(store);
-        renderMissionUI();
-      }
-      const voucherCode = store.voucherCode;
-      const cleanCode = voucherCode.replace(/^#/, '');
-      const filename = `三峽藍染兌換券_${cleanCode}.png`;
-
-      const width = 1080;
-      const height = 1420;
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas 2D context unavailable');
-
-      const fontStack = '"Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif';
-
-      // 1. 奶油白底色漸層 (#fff0d5 -> #F7F1E7)
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-      bgGrad.addColorStop(0, '#fff0d5');
-      bgGrad.addColorStop(1, '#F7F1E7');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      // 2. 卡片內襯與藍染雙重邊框
-      ctx.save();
-      drawRoundedRectPath(ctx, 56, 56, width - 112, height - 112, 44);
-      ctx.fillStyle = '#F7F1E7';
-      ctx.fill();
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = '#055c9d';
-      ctx.stroke();
-
-      drawRoundedRectPath(ctx, 82, 82, width - 164, height - 164, 32);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#d5bda0';
-      ctx.stroke();
-      ctx.restore();
-
-      // 3. 頂部四色市集遮陽棚裝飾條
-      const awningColors = ['#d5a58b', '#6996ad', '#d5bda0', '#aab99a'];
-      const stripCount = 8;
-      const innerLeft = 86;
-      const innerW = width - 172;
-      const stripW = innerW / stripCount;
-      ctx.save();
-      drawRoundedRectPath(ctx, 86, 86, innerW, 88, 26);
-      ctx.clip();
-      for (let i = 0; i < stripCount; i++) {
-        const sx = innerLeft + i * stripW;
-        ctx.fillStyle = awningColors[i % awningColors.length];
-        ctx.beginPath();
-        ctx.moveTo(sx, 86);
-        ctx.lineTo(sx + stripW, 86);
-        ctx.lineTo(sx + stripW, 146);
-        ctx.lineTo(sx + stripW / 2, 174);
-        ctx.lineTo(sx, 146);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // 4. 品牌標語與達成徽章
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      drawRoundedRectPath(ctx, width / 2 - 175, 224, 350, 56, 28);
-      ctx.fillStyle = '#7a9a76';
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `800 28px ${fontStack}`;
-      ctx.fillText('3 / 3 印章集滿達成', width / 2, 253);
-
-      // 5. 主標題 & 副標題
-      ctx.fillStyle = '#254A64';
-      ctx.font = `900 58px ${fontStack}`;
-      ctx.fillText('恭喜完成全部挑戰！', width / 2, 344);
-
-      ctx.fillStyle = '#055c9d';
-      ctx.font = `800 40px ${fontStack}`;
-      ctx.fillText('三峽藍染探索達人兌換券', width / 2, 416);
-
-      // 6. 中央 ./images/logo.png 圓形徽章（載入失敗時自動繪製文字徽章降級）
-      const logoCy = 610;
-      const logoRadius = 132;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(width / 2, logoCy, logoRadius, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = '#d5bda0';
-      ctx.stroke();
-      ctx.restore();
-
-      const logoResult = await loadImageSafe(customLogoSrc);
-      if (logoResult.ok && logoResult.img) {
-        const img = logoResult.img;
-        const maxSide = 188;
-        const ratio = Math.min(maxSide / img.naturalWidth, maxSide / img.naturalHeight);
-        const drawW = img.naturalWidth * ratio;
-        const drawH = img.naturalHeight * ratio;
-        ctx.drawImage(img, width / 2 - drawW / 2, logoCy - drawH / 2, drawW, drawH);
-      } else {
-        // 純文字版降級徽章
-        ctx.fillStyle = '#254A64';
-        ctx.font = `900 44px ${fontStack}`;
-        ctx.fillText('一抹藍', width / 2, logoCy - 20);
-        ctx.fillStyle = '#055c9d';
-        ctx.font = `700 26px ${fontStack}`;
-        ctx.fillText('三峽藍染數位探索', width / 2, logoCy + 28);
+      let downloadedViaBlob = false;
+      try {
+        const resp = await fetch(encodedUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        triggerBrowserDownload(blobUrl, prize.filename);
+        downloadedViaBlob = true;
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+      } catch (_) {
+        // 本機 file:// 或跨域環境降級直接以 encodeURI 連結觸發下載
+        triggerBrowserDownload(encodedUrl, prize.filename);
       }
 
-      // 7. 兌換說明文字
-      ctx.fillStyle = '#203246';
-      ctx.font = `600 32px ${fontStack}`;
-      drawWrappedCenteredText(
-        ctx,
-        '憑本券可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份。',
-        width / 2,
-        812,
-        660,
-        50
-      );
-
-      // 8. 三個地標達成標籤
-      const chipLabels = ['✓ 民權老街', '✓ 百年染缸', '✓ 三峽染工坊'];
-      const chipW = 240;
-      const chipH = 56;
-      const chipGap = 24;
-      const totalChipsW = chipLabels.length * chipW + (chipLabels.length - 1) * chipGap;
-      const chipStartX = (width - totalChipsW) / 2;
-      chipLabels.forEach((label, idx) => {
-        const cx = chipStartX + idx * (chipW + chipGap);
-        drawRoundedRectPath(ctx, cx, 948, chipW, chipH, 28);
-        ctx.fillStyle = '#fff0d5';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#7a9a76';
-        ctx.stroke();
-        ctx.fillStyle = '#254A64';
-        ctx.font = `800 26px ${fontStack}`;
-        ctx.fillText(label, cx + chipW / 2, 977);
-      });
-
-      // 9. 高對比憑證編號框
-      drawRoundedRectPath(ctx, 160, 1054, width - 320, 152, 28);
-      ctx.fillStyle = '#254A64';
-      ctx.fill();
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#055c9d';
-      ctx.stroke();
-
-      ctx.fillStyle = '#d5bda0';
-      ctx.font = `700 24px Arial, sans-serif`;
-      ctx.fillText('EXPLORER VOUCHER CODE', width / 2, 1098);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `900 52px Arial, monospace`;
-      ctx.fillText(voucherCode, width / 2, 1156);
-
-      // 10. 頁尾核銷備註
-      ctx.fillStyle = '#77766f';
-      ctx.font = `600 24px ${fontStack}`;
-      ctx.fillText('一抹藍・染出傳統新潮流｜請向服務台工作人員出示本券核銷', width / 2, 1278);
-
-      // 觸發瀏覽器下載 PNG
-      const dataUrl = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      showToast(`🎉 兌換券已下載（${filename}）！`);
-      return { filename, voucherCode, logoLoaded: logoResult.ok };
+      showToast(`🎉 已開始下載「${prize.title}」（${prize.filename}）！`);
+      return {
+        filename: prize.filename,
+        src: prize.src,
+        encodedUrl,
+        title: prize.title,
+        lastMarker: store.lastMarker || 'workshop',
+        downloadedViaBlob
+      };
     } finally {
       if (downloadBtn) downloadBtn.disabled = false;
     }
@@ -2632,7 +2450,7 @@ function initMissionScrollWidgetObserver() {
         if (pendingModalAfterScroll) {
           pendingModalAfterScroll = false;
           setTimeout(() => {
-            openVoucherModal();
+            openPrizeModal();
           }, 480);
         }
       }, 300);
@@ -2647,18 +2465,28 @@ function initMissionScrollWidgetObserver() {
     }
   }
 
+  function openModalRespectingScroll(isNfc) {
+    if (isNfc && nfcJumpScrollScheduled && !nfcScrollDone) {
+      pendingModalAfterScroll = true;
+    } else {
+      setTimeout(() => {
+        openPrizeModal();
+      }, 380);
+    }
+  }
+
   function unlockStamp(markerKey, source = 'nfc') {
     if (!STAMP_KEYS.includes(markerKey)) return false;
 
     const store = readStore();
     const wasUnlocked = Boolean(store.stamps[markerKey]);
 
+    // 無論是否已解鎖，每次感應皆更新最後感應地標 lastMarker 並保存
+    store.lastMarker = markerKey;
+
     if (!wasUnlocked) {
       store.stamps[markerKey] = true;
       const count = getUnlockedCount(store);
-      if (count === STAMP_KEYS.length && !store.voucherCode) {
-        store.voucherCode = generateSanxiaVoucherCode();
-      }
       writeStore(store);
       renderMissionUI();
 
@@ -2671,17 +2499,12 @@ function initMissionScrollWidgetObserver() {
 
       if (count === STAMP_KEYS.length) {
         playSuccessChord();
-        if (source === 'nfc' && nfcJumpScrollScheduled && !nfcScrollDone) {
-          pendingModalAfterScroll = true;
-        } else {
-          setTimeout(() => {
-            openVoucherModal();
-          }, 380);
-        }
+        openModalRespectingScroll(source === 'nfc');
       }
       return true;
     }
 
+    writeStore(store);
     renderMissionUI();
     return false;
   }
@@ -2724,27 +2547,27 @@ function initMissionScrollWidgetObserver() {
 
       if (openModalBtn) {
         openModalBtn.addEventListener('click', () => {
-          openVoucherModal();
+          openPrizeModal();
         });
       }
 
       if (modalCloseBtn) {
         modalCloseBtn.addEventListener('click', () => {
-          requestCloseVoucherModal();
+          requestClosePrizeModal();
         });
       }
 
       if (modalEl) {
         modalEl.addEventListener('click', (e) => {
           if (e.target === modalEl) {
-            requestCloseVoucherModal();
+            requestClosePrizeModal();
           }
         });
       }
 
       if (downloadBtn) {
         downloadBtn.addEventListener('click', () => {
-          downloadVoucherPng();
+          downloadPrizePng();
         });
       }
 
@@ -2775,7 +2598,7 @@ function initMissionScrollWidgetObserver() {
           closeConfirmOnly();
         } else if (modalEl && modalEl.classList.contains('is-open')) {
           e.preventDefault();
-          requestCloseVoucherModal();
+          requestClosePrizeModal();
         }
       });
 
@@ -2812,7 +2635,13 @@ function initMissionScrollWidgetObserver() {
         const currentStore = readStore();
         const count = getUnlockedCount(currentStore);
         const label = LANDMARK_LABELS[markerParam] || markerParam;
-        showToast(`✓ 【${label}】印章已完成解鎖！目前闖關進度：${count} / 3`);
+        if (count === STAMP_KEYS.length) {
+          const route = resolvePrizeRoute(currentStore);
+          showToast(`✓ 【${label}】已重新感應，已更新為「${route.title}」！`);
+          openModalRespectingScroll(true);
+        } else {
+          showToast(`✓ 【${label}】印章已完成解鎖！目前闖關進度：${count} / 3`);
+        }
       }
     } else {
       renderMissionUI();
@@ -2824,9 +2653,12 @@ function initMissionScrollWidgetObserver() {
   window.IndigoMission = Object.freeze({
     unlockStamp,
     resetProgress,
-    openVoucherModal,
+    openPrizeModal,
+    openVoucherModal: openPrizeModal,
+    closePrizeModal: forceCloseAllModals,
     closeVoucherModal: forceCloseAllModals,
-    downloadVoucherPng,
+    downloadPrizePng,
+    getPrizeRoute: () => resolvePrizeRoute(readStore()),
     getState: () => readStore()
   });
   window.__initIndigoMissionNFC = initNFCStampSystem;

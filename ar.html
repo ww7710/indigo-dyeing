@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-TW" class="scroll-smooth">
   <head>
     <!-- ========== 網頁標頭設定與樣式載入 開始 ========== -->
@@ -1034,18 +1034,16 @@
 }
 
 
-#indigo-mission-ui .im-voucher-code {
+#indigo-mission-ui .im-success-route {
   display: inline-block;
-  margin-top: 14px;
-  padding: 6px 18px;
+  margin: 8px 0 6px;
+  padding: 5px 16px;
   border-radius: 999px;
   background: #ffffff;
   border: 2px solid var(--blue);
   color: var(--blue);
-  font-family: Arial, monospace;
-  font-size: clamp(14px, 1.8vw, 18px);
+  font-size: clamp(15px, 1.8vw, 19px);
   font-weight: 800;
-  letter-spacing: 0.08em;
 }
 
 #indigo-mission-ui .im-success-actions {
@@ -1082,7 +1080,7 @@
 }
 
 /* =========================================
-   兌換券彈出視窗 (#im-modal) 與離開確認 (#im-confirm)
+   專屬旅遊攻略彈出視窗 (#im-modal) 與離開確認 (#im-confirm)
 ========================================= */
 
 #indigo-mission-ui .im-modal-backdrop {
@@ -1125,14 +1123,14 @@
 
 #indigo-mission-ui .im-modal-card {
   position: relative;
-  width: min(94vw, 480px);
+  width: min(94vw, 560px);
   max-height: 92dvh;
   overflow-y: auto;
   background: #F7F1E7;
   color: #254A64;
   border: 3px solid #055c9d;
   border-radius: 24px;
-  padding: 28px 22px 24px;
+  padding: 26px 22px 22px;
   box-shadow: 0 24px 55px rgba(15, 35, 55, 0.36);
   text-align: center;
 }
@@ -1202,63 +1200,36 @@
 }
 
 #indigo-mission-ui .im-modal-subtitle {
-  margin: 0 0 16px;
-  font-size: clamp(16px, 3.2vw, 19px);
+  margin: 0 0 12px;
+  font-size: clamp(16px, 3.2vw, 20px);
   font-weight: 800;
   color: #055c9d;
 }
 
-#indigo-mission-ui .im-modal-logo-wrap {
-  width: 118px;
-  height: 118px;
-  margin: 0 auto 16px;
-  padding: 12px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid #d5bda0;
-  box-shadow: 0 8px 20px rgba(37, 74, 100, 0.14);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#indigo-mission-ui .im-modal-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
 #indigo-mission-ui .im-modal-desc {
-  margin: 0 0 16px;
-  font-size: 15px;
-  line-height: 1.75;
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.7;
   color: #203246;
 }
 
-#indigo-mission-ui .im-modal-code-box {
-  margin: 0 auto 18px;
-  padding: 12px 18px;
+#indigo-mission-ui .im-modal-preview-wrap {
+  width: 100%;
+  margin: 0 auto 16px;
+  padding: 8px;
   border-radius: 16px;
-  background: #254A64;
-  color: #fff0d5;
-  border: 2px solid #055c9d;
+  background: #ffffff;
+  border: 2px solid #d5bda0;
+  box-shadow: 0 8px 20px rgba(37, 74, 100, 0.14);
 }
 
-#indigo-mission-ui .im-modal-code-label {
+#indigo-mission-ui .im-modal-preview {
+  width: 100%;
+  max-height: 44dvh;
+  height: auto;
+  object-fit: contain;
   display: block;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: #d5bda0;
-  margin-bottom: 4px;
-}
-
-#indigo-mission-ui .im-modal-code-value {
-  font-family: Arial, monospace;
-  font-size: clamp(20px, 4vw, 24px);
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #ffffff;
+  border-radius: 10px;
 }
 
 #indigo-mission-ui .im-modal-download-btn {
@@ -1356,13 +1327,12 @@
 
 @media (max-width: 480px) {
   #indigo-mission-ui .im-modal-card {
-    padding: 24px 16px 20px;
+    padding: 22px 15px 18px;
     border-radius: 20px;
   }
 
-  #indigo-mission-ui .im-modal-logo-wrap {
-    width: 96px;
-    height: 96px;
+  #indigo-mission-ui .im-modal-preview {
+    max-height: 38dvh;
   }
 }
 
@@ -1411,7 +1381,7 @@
     </h2>
 
     <p class="im-subtitle">
-      藍染尋寶大作戰：集章解鎖職人好禮！
+      藍染尋寶大作戰：集章解鎖專屬旅遊攻略！
     </p>
 
   </header>
@@ -1456,13 +1426,13 @@
 
       <div class="im-stage-label">
         <span class="im-stage-number">STAGE 03</span>
-        <span class="im-stage-name">榮耀兌換</span>
+        <span class="im-stage-name">解鎖攻略</span>
       </div>
 
       <div class="im-stage-text">
         集滿印章解鎖
-        <strong>「三峽藍染探索達人兌換券」</strong>，
-        向現場工作人員出示畫面，即可帶走限量柯山菁明信片或文創書籤！
+        <strong>「三峽一日遊旅遊攻略」</strong>，
+        依最後造訪地標領取高畫質三折頁，跟著柯山菁一起暢遊三峽！
       </div>
 
     </article>
@@ -1541,20 +1511,18 @@
       role="status"
       aria-live="polite"
     >
-      <strong>恭喜完成全部挑戰！</strong>
+      <strong>恭喜解鎖專屬行程！</strong>
       <br>
-      你已成功解鎖「三峽藍染探索達人兌換券」！
+      <div id="im-success-route" class="im-success-route">親子手作｜三峽染坊一日遊攻略</div>
       <br>
-      憑本券可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份。
-      <br>
-      <div id="im-voucher-code" class="im-voucher-code" aria-label="探索達人憑證編號">憑證編號：#SANXIA-000000</div>
+      感謝你完成三峽藍染地標探索！已依據你最後造訪的地點，解鎖「三峽一日遊旅遊攻略」高畫質三折頁。
       <div class="im-success-actions">
         <button
           type="button"
           id="im-open-modal"
           class="im-open-modal-btn"
         >
-          查看 / 下載我的兌換券
+          查看 / 下載專屬旅遊攻略 (PNG)
         </button>
       </div>
     </div>
@@ -1568,14 +1536,14 @@
     <p class="im-footer-text">
       請使用手機 NFC 感應展板上的三個地標貼片，
       <br>
-      集滿 3 枚印章即可解鎖達人好禮兌換券！
+      集滿 3 枚印章即可解鎖專屬三峽一日遊旅遊攻略！
     </p>
 
   </footer>
 
 </div>
 
-<!-- 兌換券彈出視窗 (#im-modal) -->
+<!-- 專屬旅遊攻略彈出視窗 (#im-modal) -->
 <div
   id="im-modal"
   class="im-modal-backdrop"
@@ -1590,30 +1558,26 @@
       type="button"
       id="im-modal-close"
       class="im-modal-close"
-      aria-label="關閉兌換券視窗"
+      aria-label="關閉專屬旅遊攻略視窗"
     >
       ×
     </button>
 
     <div class="im-modal-badge">3 / 3 印章集滿達成</div>
-    <h3 id="im-modal-title" class="im-modal-title">恭喜完成全部挑戰！</h3>
-    <p class="im-modal-subtitle">三峽藍染探索達人兌換券</p>
-
-    <div class="im-modal-logo-wrap">
-      <img
-        src="./images/logo.png"
-        alt="一抹藍・三峽藍染品牌標誌"
-        class="im-modal-logo"
-      />
-    </div>
+    <h3 id="im-modal-title" class="im-modal-title">恭喜解鎖專屬行程！</h3>
+    <p id="im-modal-subtitle" class="im-modal-subtitle">親子手作｜三峽染坊一日遊攻略</p>
 
     <p class="im-modal-desc">
-      憑本券可至現場攤位兌換限量「柯山菁」藍染主題明信片或文創書籤乙份。
+      感謝你完成三峽藍染地標探索！已依據你最後造訪的地點，為你解鎖這份專屬的「三峽一日遊旅遊攻略」高畫質三折頁，快存進手機跟著柯山菁出發吧！
     </p>
 
-    <div class="im-modal-code-box">
-      <span class="im-modal-code-label">EXPLORER VOUCHER CODE</span>
-      <span id="im-modal-voucher-code" class="im-modal-code-value">#SANXIA-000000</span>
+    <div class="im-modal-preview-wrap">
+      <img
+        id="im-modal-preview"
+        src="./images/Prizes/Workshop%20Schedule.png"
+        alt="三峽一日遊旅遊攻略高畫質三折頁預覽"
+        class="im-modal-preview"
+      />
     </div>
 
     <button
@@ -1621,9 +1585,9 @@
       id="im-download-png"
       class="im-modal-download-btn"
     >
-      下載兌換券（PNG）
+      下載專屬旅遊攻略 (PNG)
     </button>
-    <p class="im-modal-tip">建議下載圖檔或截圖保存，方便至服務台核銷領獎</p>
+    <p class="im-modal-tip">點擊即可直接下載高畫質圖檔（手機亦可長按圖片儲存），分享給朋友一起玩三峽！</p>
   </div>
 </div>
 
@@ -1638,9 +1602,9 @@
   aria-describedby="im-confirm-desc"
 >
   <div class="im-confirm-card">
-    <h4 id="im-confirm-title" class="im-confirm-title">尚未關閉兌換券</h4>
+    <h4 id="im-confirm-title" class="im-confirm-title">尚未下載專屬攻略</h4>
     <p id="im-confirm-desc" class="im-confirm-desc">
-      別忘記下載或截圖保存兌換券喔！確定要暫時離開嗎？
+      別忘記下載或長按圖片保存這份三峽一日遊攻略喔！確定要暫時離開嗎？
     </p>
     <div class="im-confirm-actions">
       <button
