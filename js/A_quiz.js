@@ -119,6 +119,7 @@ const QUIZ_RESULTS = {
 let currentQuestionIndex = 0;
 let userAnswers = [];
 let currentResult = null;
+let hasTrackedQuizComplete = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   initQuizFlow();
@@ -139,6 +140,7 @@ function initQuizFlow() {
       questionsSection.classList.remove('hidden');
       currentQuestionIndex = 0;
       userAnswers = [];
+      hasTrackedQuizComplete = false;
       renderQuestion(0);
     });
   }
@@ -192,6 +194,7 @@ function renderQuestion(index) {
 }
 
 function selectOption(selectedType) {
+  if (hasTrackedQuizComplete) return;
   if (window.playIndigoChime) window.playIndigoChime(659.25); // E5
   userAnswers.push(selectedType);
 
@@ -228,6 +231,14 @@ function calculateAndShowResult() {
   if (resultSection) {
     resultSection.classList.remove('hidden');
     renderResultUI(currentResult);
+  }
+
+  // 同一次作答僅送出一次心測完成追蹤事件
+  if (!hasTrackedQuizComplete) {
+    hasTrackedQuizComplete = true;
+    if (typeof window.trackEvent === 'function') {
+      window.trackEvent('quiz_complete', `${maxType}:${currentResult.badge}`);
+    }
   }
 
   // 自動平滑滾動至結果頂端
@@ -648,6 +659,9 @@ function initShareActions(res) {
   // 重新測驗
   if (retakeBtn) {
     retakeBtn.onclick = () => {
+      hasTrackedQuizComplete = false;
+      userAnswers = [];
+      currentQuestionIndex = 0;
       document.getElementById('quiz-result-section').classList.add('hidden');
       document.getElementById('quiz-intro-section').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });

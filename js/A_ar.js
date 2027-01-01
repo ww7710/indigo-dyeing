@@ -2184,7 +2184,8 @@ function initMissionScrollWidgetObserver() {
   function createEmptyStore() {
     return {
       stamps: { street: false, pot: false, workshop: false },
-      lastMarker: null
+      lastMarker: null,
+      completedTracked: false
     };
   }
 
@@ -2200,7 +2201,8 @@ function initMissionScrollWidgetObserver() {
           pot: Boolean(parsed?.stamps?.pot),
           workshop: Boolean(parsed?.stamps?.workshop)
         },
-        lastMarker: STAMP_KEYS.includes(parsed?.lastMarker) ? parsed.lastMarker : null
+        lastMarker: STAMP_KEYS.includes(parsed?.lastMarker) ? parsed.lastMarker : null,
+        completedTracked: Boolean(parsed?.completedTracked)
       };
     } catch (_) {
       return empty;
@@ -2498,6 +2500,13 @@ function initMissionScrollWidgetObserver() {
       }
 
       if (count === STAMP_KEYS.length) {
+        if (!store.completedTracked) {
+          store.completedTracked = true;
+          writeStore(store);
+          if (typeof window.trackEvent === 'function') {
+            window.trackEvent('ar_complete', store.lastMarker || markerKey);
+          }
+        }
         playSuccessChord();
         openModalRespectingScroll(source === 'nfc');
       }
